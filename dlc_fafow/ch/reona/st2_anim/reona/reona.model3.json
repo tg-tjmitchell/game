@@ -1,0 +1,31 @@
+{
+	"Version": 3,
+	"FileReferences": {
+		"Moc": "reona.moc3",
+		"Textures": [
+			"reona.2048/texture_00.webp",
+			"reona.2048/texture_01.webp",
+			"reona.2048/texture_02.webp",
+			"reona.2048/texture_03.webp",
+			"reona.2048/texture_04.webp",
+			"reona.2048/texture_05.webp",
+			"reona.2048/texture_06.webp",
+			"reona.2048/texture_07.webp"
+		],
+		"Physics": "reona.physics3.json",
+		"DisplayInfo": "reona.cdi3.json"
+	},
+	"Groups": [
+		{
+			"Target": "Parameter",
+			"Name": "LipSync",
+			"Ids": []
+		},
+		{
+			"Target": "Parameter",
+			"Name": "EyeBlink",
+			"Ids": []
+		}
+	],
+	"HitAreas": []
+}

@@ -1,0 +1,30 @@
+{
+	"Version": 3,
+	"FileReferences": {
+		"Moc": "alexis_close.moc3",
+		"Textures": [
+			"alexis_close.2048/texture_00.webp",
+			"alexis_close.2048/texture_01.webp",
+			"alexis_close.2048/texture_02.webp",
+			"alexis_close.2048/texture_03.webp",
+			"alexis_close.2048/texture_04.webp",
+			"alexis_close.2048/texture_05.webp",
+			"alexis_close.2048/texture_06.webp",
+			"alexis_close.2048/texture_07.webp"
+		],
+		"Physics": "alexis_close.physics3.json",
+		"DisplayInfo": "alexis_close.cdi3.json"
+	},
+	"Groups": [
+		{
+			"Target": "Parameter",
+			"Name": "LipSync",
+			"Ids": []
+		},
+		{
+			"Target": "Parameter",
+			"Name": "EyeBlink",
+			"Ids": []
+		}
+	]
+}

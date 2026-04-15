@@ -1,0 +1,27 @@
+{
+	"Type": "Live2D Expression",
+	"FadeInTime": 0.001,
+	"FadeOutTime": 0.001,
+	"Parameters": [
+		{
+			"Id": "ParamExpressionNeutral",
+			"Value": -1,
+			"Blend": "Add"
+		},
+		{
+			"Id": "ParamExpressionNeutralMouth",
+			"Value": -1,
+			"Blend": "Add"
+		},
+		{
+			"Id": "ParamExpressionHoldPee",
+			"Value": 1,
+			"Blend": "Add"
+		},
+		{
+			"Id": "ParamExpressionFlirtyMouth",
+			"Value": 1,
+			"Blend": "Add"
+		}
+	]
+}

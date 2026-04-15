@@ -1,0 +1,37 @@
+{
+	"Version": 3,
+	"FileReferences": {
+		"Moc": "amy.moc3",
+		"Textures": [
+			"amy.2048/texture_00.webp",
+			"amy.2048/texture_01.webp",
+			"amy.2048/texture_02.webp",
+			"amy.2048/texture_03.webp",
+			"amy.2048/texture_04.webp",
+			"amy.2048/texture_05.webp",
+			"amy.2048/texture_06.webp",
+			"amy.2048/texture_07.webp",
+			"amy.2048/texture_08.webp",
+			"amy.2048/texture_09.webp",
+			"amy.2048/texture_10.webp",
+			"amy.2048/texture_11.webp",
+			"amy.2048/texture_12.webp",
+			"amy.2048/texture_13.webp",
+			"amy.2048/texture_14.webp"
+		],
+		"Physics": "amy.physics3.json",
+		"DisplayInfo": "amy.cdi3.json"
+	},
+	"Groups": [
+		{
+			"Target": "Parameter",
+			"Name": "LipSync",
+			"Ids": []
+		},
+		{
+			"Target": "Parameter",
+			"Name": "EyeBlink",
+			"Ids": []
+		}
+	]
+}

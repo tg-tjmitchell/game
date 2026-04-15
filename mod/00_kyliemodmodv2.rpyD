@@ -1,0 +1,1839 @@
+#LazyEyeOzzy -> 04 at 3:37 AM -> #43,315
+#Okay, so I've had a lot of thunderstorms around here lately, and dumb as I am, and drunk on false bravado due to what I learned from my repeatable scenes project, I decided to do something else I had been thinking about for a while, which is to tie up the Kylieplotline.
+# TLDR version:
+#+Kylie will end up in jail for attacking you (if you've got a video) or successfully raping you.
+#+She'll be on trial eventually, where the outcome depends on how you interacted with her leading up to the trial.
+#+She can be released back into the game with her yandere stat locked to 0, or be removed permanently as a result.
+#+Alternative/easier way to get the taming harem started after her release, and introduction to Camila after Kylie is jailed.
+#+I've tested most of it, but not everything, so don't be surprised if there are bugs. I'd appreciate any reports.
+# Long, rambling version:
+# It never really made sense to me how a) she can never really be cured and you always have to juggle her yandere stat, b) she gets a trial for murder and you can actually get her released, but rape just gets her in jail indefinitely and attacking/stalking you does nothing (even despite that Camila makes it pretty clear that if you've got a video of the assault, that's enough evidence to do something). I made a simple mod earlier to just lock her yandere once you completed her low-yandere pathin vanilla, but it always felt rather half-assed to me. So here's my attempt at doing something with that whole thing. Obviously it's not at all realistic and this is now how the justice system works at all, but Itried to at least keep it somewhat in line with how it works in the game.
+# This replaces the events following the attempted rape, whether it fails or succeeds. Stalking still does nothing, and murder should still be handled through the vanilla events unless I screwed something up. What happens is that Kylie will end up in jail, where you can visit her periodically. Eventually she'll get a trial similar to the vanilla one, but with different outcomes. Most of the outcomes will lead to her beingremoved from the game with some variation in flavor text, but if you'vebeen supportive of her leading up to the trial, she can be released andresume as normal, with her yandere disabled. The threshold for the bestoutcome is pretty high, but the required actions to get there are pretty obvious.
+# In addition, it will trigger Camila like she normally is when Kylie endsup in jail, and if Kylie is released, the taming harming gets an alternative, less crazy Kylie scene with some of the requirements altered to make it possible/easier to trigger. Mainly just meet up with them in the gym while they are both there, and make sure they both love you enough or it'll fail just like in vanilla.
+# I have tested most of it, but there are some edge cases where I didn't, like what happens if you form the taming harem first and then get her locked up in jail. It's not supposed to end the harem then, but due to how the game is coded, it may also have some side-effects, like being able to have taming harem dates even when Kylie is locked up. It's not entirely unfixable, but not easily or safely, so I didn't bother. It's another one of those cases where it'd be trivial to patch, but complicated to inject.
+# Anyway, I'm releasing it because I'm hoping someone else will be inclined to help me test it. I'm exhausted with it right now, and I severely underestimated how much work it would be. I kinda went overboard, being way more ambitious than I should've. I also kind shot myself in the foot by changing my mind about something halfway through, then again my failing to think that thing through, so yeah... I won't bore you with the details on that. I've certainly gained a new level of respect for the people who actually do this for a living.
+# If anyone is serious about testing, there's a "debug_kylie_mod" variablethat you can change to "True" at the top of the script, which will enable some debug text in the scenes, but more importantly, cut the timescale between events down to 10%.
+#Spoiler: Mechanics 
+#Specifically, the events are initiated after Kylie attacks you and attempts to rape you. Staying silent or screaming for help (if both Sasha and Bree have stats high enough not to die) will both lead to the alternative path.
+# Once in jail, she'll have a therapy event with a cooldown of 10 days between them. You'll get a choice to support her or not. Supporting her will increase her trial score later. Not supporting her will double the cooldown of the next even to 20 days. The 5th and final event, you'll also get an option to forgive her. In addition, there's a 60 day delay between arrest and the trial, after which no more therapy events will happen.
+# At the trial, the score will be totalled. What counts is therapy progress, if you forgave her, if you agreed to conjugal visits (a penalty), if she is/was pregnant, if she successfully raped you (penalty), and also a choice of the player on how to testify at the trial (as well as a bonus to the impact based on your charm/knowledge stats). The outcome of the trial is determined by the total score.
+# To get her to stay, you'll need to reach the highest threshold *and* forgive her. Failure to do either will result in her permanent removal from the game, and a letter 7 days later with some flavor text. Otherwise, she'll remain in the game, but you'll get another interactionwith her where you can get rid of her if you want for whatever reason.
+# And now, back to melting in the heat...
+#Attachments -> 00_kyliemodmodv2.rpy -> 96 KB
+# Reactions: Tiffa Adill -> posts/17713335
+#
+#Kylie redemption path implementation, allowing Kylie to return to normal status from (apparently) unused path with a night assault without a death taking place
+#Altered event flow to cause Kylie to end up in jail, leading to either permanent removal, or redemption with a permanent lockout for the yandere path.  #
+init 999 python:
+    
+    #Enable debug printouts in scenes and a time factor of 0.1 in events
+    debug_kylie_mod = False
+    #Standard delay in days between therapy events
+    kylie_visit_delay = 10
+    #Standard delay in days from arrest to trial
+    kylie_trial_delay = 60
+    #Multiplicative modifier to delay to next therapy event if player is not supportive
+    kylie_visit_delay_modifier = 2.0
+    #Standard delay in days between alternative trial verdict and aftermath triggering
+    kylie_aftermath_delay = 7
+    
+    #Custom checker for delayed conditional event check
+    class IsDaysSinceEvent(Checker):
+        """Checker that verifies that a previous event is completed at least a minimum amount of days since."""
+        
+        __slots__ = "_eventID_00", "_minThreshold_00"
+        
+        def __init__(self, eventID, minThreshold):
+            if not (isinstance(minThreshold, int) and minThreshold > 0):
+                raise ValueError("The minimum number of days since event must be a positive integer")
+            
+            self._eventID_00 = eventID
+            self._minThreshold_00 = minThreshold
+        
+        def __call__(self):
+            if self._eventID_00 in DONE:
+                if game.days_played >= DONE[self._eventID_00] + self._minThreshold_00:
+                    return True
+                    
+            return False
+    
+    #Hide yandere stat when locked to max 0 rather than always show
+    def newYandereVisible(self):
+        return self.max > 0
+    Yandere.visible = newYandereVisible
+    
+    #Remove Kylie yandere, sexperience and target requirement from taming harem initiation as these are likely difficult at this point
+    #Also switch target label to a less crazy Kylie scene variation
+    def readjustTamingHarem():
+        #   for chk in cnd.checkers[:]:
+        #       if isinstance(chk, MinStat) and chk._stat_name == "yandere":
+        #           cnd.checkers.remove(chk)
+        #       elif isinstance(chk, MaxStat) and chk._stat_name == "sexperience":
+        #           cnd.checkers.remove(chk)
+        #       elif isinstance(chk, IsFlag) and chk._flag == "target":
+        #           cnd.checkers.remove(chk)
+        
+        ev = BaseEvent.find("kylie_attack_ayesha")
+        ev.label = "kylie_attack_ayesha_alt"
+        for cnd in ev.conditions[:]:
+            if isinstance(cnd, PersonTarget) and cnd.id == "kylie":
+                ev.conditions.remove(cnd)
+        
+        ev.conditions.append(PersonTarget(kylie,
+                IsPresent(),
+                Not(IsHidden()),
+                MinStat("sub", 25),
+                Not(IsFlag("schedule", "jail")),
+            )
+        )
+    
+    #Trigger Camilla introduction after Kylie is jailed since the scenario is basically the same anyway...
+    def readjustCamillaConditions():
+        ev = BaseEvent.find("camila_event_01")
+        for cnd in ev.conditions[:]:
+            if isinstance(cnd, IsDone) or isinstance(cnd, PersonTarget):
+                ev.conditions.remove(cnd)
+        ev.conditions.append(Or(IsDone("kylie_investigation_2"), IsDone("kylie_investigation_3_alt")))
+    
+    #Override to ensure the event is flagged as done for stage 3
+    ac = BaseActivity.find("kylie_investigation_2")
+    ac.label = "kylie_investigation_2_alt"
+    
+    #Ensure vanilla arrest only triggers if Kylie killed someone, not rape
+    ev = BaseEvent.find("kylie_investigation_3")
+    for cnd in ev.conditions[:]:
+        if isinstance(cnd, PersonTarget) and cnd.id == "kylie":
+            ev.conditions.remove(cnd)
+    
+    ev.conditions.append(PersonTarget(kylie,
+        Not(IsHidden()),
+        IsFlag("arrest"),
+        IsFlag("killed")))
+
+    #Alternative resolution to investigation
+    #   Should trigger after the assault if player has video and no one was killed (a murder will be handled by vanilla events)
+    Event(**{
+        "name": "kylie_investigation_3_alt",
+        "label": "kylie_investigation_3_alt",
+        "priority": 500,
+        "do_once": True,
+        "conditions": [
+            IsHour(11, 14),
+            IsDaysSinceEvent("kylie_investigation_2_alt", 1),
+            PersonTarget(kylie,
+                Not(IsHidden()),
+                Not(IsFlag("killed")),
+                IsFlag("assault_video"),
+            ),
+        ],
+    })
+    
+    #Kylie alternative trial countdown expired
+    Event(**{
+        "name": "kylie_trial_countdown_expired",
+        "label": "kylie_trial_countdown_expired",
+        "priority": 500,
+        "do_once": True,
+        "conditions": [
+            IsDaysSinceEvent("kylie_investigation_3_alt", round(kylie_trial_delay * (0.1 if debug_kylie_mod else 1))),
+        ],
+    })
+    
+    #Therapy event 1
+    Event(**{
+        "name": "kylie_prison_visit_therapy_1",
+        "label": "kylie_prison_visit_therapy_1",
+        "priority": 500,
+        "do_once": True,
+        "conditions": [
+            IsDone("kylie_investigation_3_alt"),
+            Not(IsDone("kylie_trial_countdown_expired")),
+            HeroTarget(
+                IsGender("male"),
+                IsRoom("jail"),
+            ),
+            PersonTarget(kylie,
+                IsPresent(),
+            ),
+        ],
+    })
+    
+    #Therapy event 2
+    Event(**{
+        "name": "kylie_prison_visit_therapy_2",
+        "label": "kylie_prison_visit_therapy_2",
+        "priority": 500,
+        "do_once": True,
+        "conditions": [
+            IsDone("kylie_prison_visit_therapy_1"),
+            Not(IsDone("kylie_trial_countdown_expired")),
+            'kylie.flags.next_visit <= game.days_played',
+            HeroTarget(
+                IsGender("male"),
+                IsRoom("jail"),
+            ),
+            PersonTarget(kylie,
+                IsPresent(),
+            ),
+        ],
+    })
+    
+    #Therapy event 3
+    Event(**{
+        "name": "kylie_prison_visit_therapy_3",
+        "label": "kylie_prison_visit_therapy_3",
+        "priority": 500,
+        "do_once": True,
+        "conditions": [
+            IsDone("kylie_prison_visit_therapy_2"),
+            Not(IsDone("kylie_trial_countdown_expired")),
+            'kylie.flags.next_visit <= game.days_played',
+            HeroTarget(
+                IsGender("male"),
+                IsRoom("jail"),
+            ),
+            PersonTarget(kylie,
+                IsPresent(),
+            ),
+        ],
+    })
+    
+    #Therapy event 4
+    Event(**{
+        "name": "kylie_prison_visit_therapy_4",
+        "label": "kylie_prison_visit_therapy_4",
+        "priority": 500,
+        "do_once": True,
+        "conditions": [
+            IsDone("kylie_prison_visit_therapy_3"),
+            Not(IsDone("kylie_trial_countdown_expired")),
+            'kylie.flags.next_visit <= game.days_played',
+            HeroTarget(
+                IsGender("male"),
+                IsRoom("jail"),
+            ),
+            PersonTarget(kylie,
+                IsPresent(),
+            ),
+        ],
+    })
+    
+    #Therapy event 5
+    Event(**{
+        "name": "kylie_prison_visit_therapy_5",
+        "label": "kylie_prison_visit_therapy_5",
+        "priority": 500,
+        "do_once": True,
+        "conditions": [
+            IsDone("kylie_prison_visit_therapy_4"),
+            Not(IsDone("kylie_trial_countdown_expired")),
+            'kylie.flags.next_visit <= game.days_played',
+            HeroTarget(
+                IsGender("male"),
+                IsRoom("jail"),
+            ),
+            PersonTarget(kylie,
+                IsPresent(),
+            ),
+        ],
+    })
+    
+    #Kylie alternative trial arrangement
+    Event(**{
+        "name": "kylie_alt_trial_arrangement",
+        "label": "kylie_alt_trial_arrangement",
+        "priority": 500,
+        "do_once": True,
+        "conditions": [
+            IsDone("kylie_trial_countdown_expired"),
+            HeroTarget(
+                IsGender("male"),
+                IsRoom("livingroom"),
+            ),
+            PersonTarget(kylie,
+                Not(IsHidden()),
+                IsFlag("schedule", "jail"),
+            ),
+        ],
+    })
+    
+    #Alternative trial aftermath, released
+    InteractEvent(**{
+        "name": "kylie_alt_trial_aftermath_released",
+        "label": "kylie_alt_trial_aftermath_released",
+        "priority": 500,
+        "music": "music/roa_music/hero.ogg",
+        "do_once": True,
+        "conditions": [
+            IsDone("set_kylie_alt_trial_result"),
+            HeroTarget(
+                IsGender("male"),
+            ),
+            PersonTarget(kylie,
+                Not(IsHidden()),
+                IsActive(),
+            ),
+        ],
+    })
+    
+    #Alternative trial aftermath, gone (incarcerated or not forgiven)
+    Event(**{
+        "name": "kylie_alt_trial_aftermath_gone",
+        "label": "kylie_alt_trial_aftermath_gone",
+        "priority": 1500,
+        "music": "music/darren_curtis/come_out_and_play.ogg",
+        "do_once": True,
+        "conditions": [
+            IsDaysSinceEvent("set_kylie_alt_trial_result", round(kylie_aftermath_delay * (0.1 if debug_kylie_mod else 1))),
+            HeroTarget(
+                IsGender("male"),
+                IsRoom("livingroom"),
+            ),
+            PersonTarget(kylie,
+                IsGone(),
+            ),
+        ],
+    })
+
+#Override for vanilla investigation event to kick off alternative path
+label kylie_investigation_2_alt:
+    if debug_kylie_mod:
+        "DEBUG: kylie_investigation_2_alt"
+        
+    call kylie_investigation_2 from _call_kylie_investigation_2_alt
+    $ kylie.flags.therapy_progress = 0
+    $ kylie.flags.was_pregnant = True if kylie.pregnant else False
+    $ DONE["kylie_investigation_2_alt"] = game.days_played
+    return
+# night99899 Like Reactions: alpacafromhell, Sotillo and juan2198
+# Gwenx New Member Dec 12, 2017 5 10 Nov 5, 2024 Add bookmark #40,788
+# Hey everyone, I manage to remake the mod for Bree to get both paths.
+# Problem, it will work only for this current version (24.10.0.b) as I had to include the modifications into the script general file (38 Mb)
+# I'll look to turn this into a automatic Python script for futur updates.
+# https://www.mediafire.com/file/x8j4i00x1abrtsu/Love%26Sex_BreeBothPath_2410.zip/file
+# Script version here: https://f95zone.to/threads/love-sex-second-base-v24-10-0b-andrealphus.13488/post-15291944
+# Last edited: Nov 17, 2024 00alok Newbie Feb 19, 2022 46 22 Feb 9, 2024
+# Add bookmark #36,730 gamerssss said: Is it possible to complete the Gamer bree and maid bree path at the same save file? Click to expand...
+# no, but you can do the mc bree player route and use this mod made by maximmuster and upload the substats https://f95zone.to/posts/12883247/
+# Click to expand... Attachments love-sex-second-base-cheatmod.zip 1.5 KB Views: 0 Like Like Quote Reply Apr 5, 2023 Add bookmark #31,065 Andrealphus said:
+# What I found very funny is people trying to assign kinks/tastes to me based on like 1% of the content of the games i make...
+# (Not talking about your claim as that one is pretty obvious...)
+# Failed self proclaimed psychologists are very funny when they are projecting :D Click to expand...
+# I accused you of being anti social, I'm quite relieved to see that has no basis in reality! deathsurfer said:
+# Hi Dev, i would like to make a suggestion, can you add save before proceeding warning before critical events, that would be really helpful...
+# Click to expand... While it's not a direct answer to your question - I generally get around this via spamming quicksaves.
+# Either use unren or toss something like this in the game folder - then mash that F5 button in game :cool:
+# Attachments mahconsole.rpy 222 bytes Views: 0 Last edited: Apr 5, 2023
+# BakaHu Member May 8, 2022 398 468 Dec 30, 2023 Add bookmark #36,057 These still work The unlock save is safe just press Yes on the prompts
+# it's just the nuisance of the Sync system. Load the save then wait 1hr. Toggle skip if you don't wanna watch the end scene
+# This is an OP ng+ max attributes and all skills except Hung, High Libido, and Lucky which you still need to choose a negative trait like big debt to get to
+# And more money than you'll ever need. You can't rewind days the clock will go to negative. You can use advanced wait safely just keep upcoming events in mind so you don't miss them.
+# Use along with the Wiki for best results. Attachments NGUnlock.rar 762.6 KB Views: 0 TimeControl.rar 906 bytes Views: 0 Expand Signature 
+# Idthedemon Newbie Mar 1, 2020 34 36 Jan 27, 2024 Add bookmark #36,379 Leo D. Marstone said: Man....someone knows command for emma's lovepoint?
+# I dont want to start over everytime I reach a block for a girl in a 5 hour playthrough. First Kleio and now Emma. Click to expand...
+# Dump this in to your game folder it's basically a cheat that controls time, date and everyones stats. Used to be on the main page idk why it was removed.
+# Attachments Time control mod for LoSeSb.zip 119.7 KB Views: 0 Last edited: Jan 27, 2024 Thinking Face Like Reactions: Leo D. Marstone and Ssato243
+# Anonymousnone Member May 28, 2019 152 99 Dec 12, 2023 Add bookmark #35,748 wai34567000 said:
+# How to trigger harem jealousy? The date lasted from Saturday to Sunday, Audrey was also at the club, but nothing happened. Click to expand...
+# use this, it'll allow you to change the date and time, just extract it into the folder named game
+# Attachments LoSeSb Time cheat mod.zip 120.1 KB Views: 0 Like Angry  Yay, update! Reactions: rnzn, itachi221997 and itslydiabxtch
+# the-mess Newbie May 26, 2019 30 19 Dec 4, 2023 Add bookmark #35,640 Anonymousnone said:
+# sadly there's no way to skip months with (would be fucking good if we could change the date whith cheats) cheats, as for passing time faster,
+#  all I do is a somewhat tedious process of clicking slep, pressing control, repeating until I'm at the date I want Click to expand...
+# Actually the time control mod still works. I dont know why its not linked in the first post anymore. But with it you can select the season, day, skip to exact date, etc.
+#  I am attaching the archive, it still works but its for older version of the game so use it on your own risk! I am not the original creator of that mod but
+#  I cant remember who did it either, I just happen to have it saved it since.. forever so I am just sharing it. Credits goes to the original creator.
+#  (to use it, just extract the archive into the "game" folder, not the main game dir but the folder called "game")
+# Attachments 798264_0.5.zip 120.1 KB Views: 0 Last edited: Dec 4, 2023 Expand Signature Like Reactions: rnzn
+
+#Alternative resolution to investigation (assault done, no one killed)
+label kylie_investigation_3_alt:
+    if debug_kylie_mod:
+        "DEBUG: kylie_investigation_3_alt"
+        
+    play sound  cell_vibrate
+    $ result = renpy.call_screen("smartphone_choice", "Camila")
+    if not result:
+        $ hero.cancel_event()
+        return
+    "Enough time had passed since what Kylie did to me that fateful night for the details to start fading a little."
+    "Sure, I was still getting the occasional flashback, but it wasn't as raw as it once was, or as scary to recall either."
+    "But then I hear the sound of my phone ringing, and glance down to see that the call is from Camila, the cop working the case."
+    "I can't ignore it - the whole thing is way too important for that."
+    "So reluctantly, I pick up the phone and answer the call..."
+    mike.say "Hey, Camila."
+    mike.say "Good to hear from you."
+    "Camila" "Really, [hero.name]?"
+    "Camila" "That's not usually what I hear on a call like this."
+    "I shrug, even though the gesture goes unseen by Camila."
+    mike.say "Well, I'm not going to shoot the messenger, Camila!"
+    "I hear her chuckle on the other end of the line."
+    "And the sound cheers me up more than I expect it to."
+    "Camila" "Yeah, save that for after you hear my news, [hero.name]!"
+    "Camila" "You free to come down the station some time today?"
+    mike.say "Sure, Camila."
+    mike.say "I'll be there as soon as I can."
+    show bg policestation
+    "As soon as I wrap up the call, I drop what I was doing and head straight over to the police station."
+    "Once there, I don't have to spend long sitting in the interview room before the door opens behind me."
+    "This comes as a relief, stopping my mind from wandering back to the previous times I was in there."
+    show camila teaser
+    "Camila" "Hello again, [hero.name]."
+    mike.say "Sergeant Foglio."
+    "Camila gives me a frown of mock disapproval as she sits down across the table."
+    "She puts the file she was carrying down and looks me in the eye."
+    "Camila" "I told you, call me Camila - or I'll have you arrested!"
+    mike.say "Ah, on what charge, Serge...Camila?"
+    "Camila" "Oh, I'm sure I can make something up."
+    "Camila" "You know how we cops are..."
+    "Camila" "But seriously, I didn't ask you here to shoot the shit."
+    mike.say "No, I guess not."
+    "Camila opens the file and takes a couple of moments to read something I can't see for myself."
+    "Camila" "Long story short, [hero.name] - Little Miss Fruitloop's going down."
+    "It takes a moment for the truth of what she's saying to fully sink in."
+    "The news is obviously something I'd been waiting to hear."
+    "But it still doesn't seem quite real."
+    "Camila" "Did you hear what I said, [hero.name]?"
+    "Camila" "With witness testimony along with that video of yours, we got enough on Kylie to take this to trial."
+    "I nod silently, more out of instinct than actual comprehension."
+    "Camila" "Geez, [hero.name]."
+    "Camila" "After all the bitch put you through."
+    "Camila" "I'd have though you'd be over the fucking moon!"
+    mike.say "No..."
+    mike.say "Sorry, I am...really."
+    mike.say "It's just...I thought the news would make me happy."
+    mike.say "But I kind of can't help feeling a little bit sorry for her."
+    mike.say "Crazy, huh?"
+    "Camila looks at me like I've gone insane, shaking her head in bafflement."
+    "Camila" "I'd say so, [hero.name]."
+    "Camila" "If it were me, I'd be happy to see her rot."
+    "But then she stops and studies me intently for a moment."
+    "And it's as if trying to weigh up something that's bothering her."
+    "I can't help sweating a little as I become the full focus of her scrutiny."
+    "Camila" "But you're not me, are you, [hero.name]."
+    "Camila" "And maybe that's a good thing..."
+    "Camila lets the thought float on the air for a moment, looking thoughtful."
+    "But then she seems to shake it off and become her normal, brusque self once more."
+    "Camila" "Sorry...that's about it as far as you need to be concerned."
+    "Camila" "We'll be in touch if we need anything more from you."
+    "Camila" "And if you need something from me..."
+    "Camila" "Well, you got my number, okay?"
+    mike.say "Okay, Camila - and thanks."
+    "Camila" "Just doing my job, [hero.name], just doing my job."
+    "Camila" "See you around..."
+    "I nod and smile as Camila leads me out of the room and towards the exit."
+    "And though I hope I never have to see the inside of a police station again, I can't say the same about her..."
+    $ kylie.flags.schedule = "jail"
+    $ kylie.flags.nodate = True
+    $ kylie.flags.noproposedate = True
+    $ hero.calendar.find_and_remove(girl="kylie")
+    $ readjustCamillaConditions()
+    
+    #TODO: Figure out best way to disable asking Ayesha for a date with Kylie if taming harem has started without destroying the harem
+    #Could override ayesha_ask_date_male, but iffy for patches
+    #Could override Harem.together function to check for nodate flag. Seems mostly fine, may affect Sasha during jealous harem event, but also patch-unsafe
+    
+    $ DONE["kylie_investigation_3_alt"] = game.days_played
+    
+    return
+
+#Kylie alternative trial countdown expired
+label kylie_trial_countdown_expired:
+    if debug_kylie_mod:
+        "DEBUG: kylie_trial_countdown_expired. Final progress: [kylie.flags.therapy_progress]"
+    
+    $ DONE["kylie_trial_countdown_expired"] = game.days_played
+    return
+
+#Therapy event 1
+label kylie_prison_visit_therapy_1:
+    if debug_kylie_mod:
+        "DEBUG: kylie_prison_visit_therapy_1"
+        
+    $ next_visit_delay_mod = 1
+    
+    scene bg jail with fade
+    "Kylie is waiting for me as I arrive. She stands as I enter."
+    "She beams at me, eyes bright like nothing is wrong. Like it's a date."
+    show kylie y jail smile with dissolve
+    kylie.say "I knew you'd come."
+    kylie.say "They said you wouldn't come. I told them they don't get it. They don't know you like I do."
+    show kylie b normal
+    "She leans in closer, eyes wide and sincere in a way that makes my stomach turn."
+    kylie.say "This whole thing's just a... misunderstanding, right?"
+    kylie.say "We got a little out of sync, that's all. I pushed too hard. You panicked."
+    show kylie a happy
+    kylie.say "But that's alright! We'll get this sorted out in no time!"
+
+    if kylie.flags.rape:
+        show kylie y smile
+        "Her voice turns dreamy for a moment, as if she's remembering something sweet instead of something violent."
+        kylie.say "I keep thinking... maybe this was all supposed to happen. Like fate took over when you couldn't say it out loud."
+        "She touches her stomach absentmindedly, then smiles faintly."
+        kylie.say "I mean... what if there's something good that came out of it?"
+    else:
+        "Her tone is light, almost flippant. But I remember how close she came. And how she still calls that love."
+    
+    show kylie a normal
+    kylie.say "They're saying I should go to therapy. Like I'm some nutcase or something."
+    kylie.say "But I'm not. I don't need to be 'fixed', [hero.name]. I just need you."
+
+    menu:
+        "Plead with her to get help":
+            $ kylie.flags.therapy_progress += 1
+            
+            mike.say "You do need help, Kylie. I'm not just saying that, it's the truth."
+            mike.say "I don't know if you even hear yourself anymore...but this isn't love. It's just something you pretend is love."
+            show kylie b stuned
+            "She looks at me, confused. Like I had told her the sky was green."
+            kylie.say "You don't mean that. You're just scared. I get it."
+            mike.say "You don't. And you need to see that."
+            mike.say "Start by talking to someone. They got people who can help. Let them."
+            show kylie a talkative
+            kylie.say "Therapy isn't going to change how I feel about you, [hero.name]."
+            mike.say "It's not about your feelings. It's about what you did with them."
+
+        "Put her in her place":
+            $ next_visit_delay_mod = kylie_visit_delay_modifier
+            
+            mike.say "You're unbelievable."
+            mike.say "Here you are, smiling, acting like this is just some cute hiccup in our relationship."
+            mike.say "There is no relationship. There's just you, and this fantasy."
+            show kylie a angry
+            kylie.say "It didn't happen like they say it did!"
+            mike.say "Then how did it happen, Kylie? Enlighten me. Because I sure as hell remember it one way."
+            show kylie a stuned
+            "She falters, but only for a second. Then her smile returns."
+            "It doesn't quite reach her eyes, where instead I find only an unsettling glint."
+            show kylie a crazyhappy
+            kylie.say "Oh, [hero.name]. You're so silly!"
+            kylie.say "You'll change your mind. You always come back around."
+            mike.say "Not this time."
+    
+    "But she's not done yet."
+    show kylie a normal
+    kylie.say "We can talk more about that later."
+    kylie.say "There's actually something else I'd like to ask..."
+    show kylie b shy
+    "She looks to one side, biting her lip."
+    show kylie b blush
+    kylie.say "About the conjugal visit..."
+    show kylie b shy
+    "I swallow at the implications of the word."
+    "The mere idea of having sex with Kylie in a place like this is scary."
+    "And then there's what she did, the whole reason for why she's in here."
+    menu:
+        "Agree to a conjugal visit":
+            $ kylie.flags.agreed_conjugal_visit = True
+            
+            "The very idea after what happened is ridiculous."
+            "That she'd even suggest it just goes to show how far gone she is."
+            "But for some reason, my head's nodding before I even know it."
+            "And my mouth struggles to keep up."
+            mike.say "Y...yeah, Kylie. Sure."
+            "I can't believe I just said that."
+            "Maybe I'm as crazy as she is."
+            "Or maybe this is some kind of weird coping mechanism. Trying to regain control."
+            "Either way, I'm sure Freud would have a field day with this one."
+            show kylie smile
+            "Kylie's smile is so wide it almost makes her look unhinged."
+            show kylie normal
+            "And her eyes somehow seem to become larger still."
+            show kylie shout
+            kylie.say "I knew you'd understand, [hero.name]."
+            kylie.say "I'm a woman with needs, genuine physical needs!"
+            hide kylie
+            show kylie close blush jail
+            kylie.say "And the thing I need most is you!"
+            "Kylie's practically squashing herself against the bars by now."
+            "Her breath is steaming on the surface before her face."
+            "And her breasts are squashed together, almost bursting out of her jumpsuit."
+            "In fact, I'm afraid she's going to start playing with herself any moment!"
+            "And I'm starting to wonder if I just made a big mistake."
+        "Put Kylie off":
+            $ kylie.flags.agreed_conjugal_visit = False
+            
+            "The very idea after what happened is ridiculous."
+            "That she'd even suggest it just goes to show how far gone she is."
+            "I take a deep breath before answering, willing my heart beat to go back to normal."
+            "There's no need to antagonize her further."
+            mike.say "Kylie, I think that may not be a good idea right now."
+            "I say with more calm than I'm feeling."
+            show kylie sad
+            "Kylie looks instantly disappointed."
+            "And for a moment, I think she's going to flip out."
+            show kylie annoyed
+            "But then she pauses and the expression on her face changes subtly."
+            "It reminds me of an animal that's been caught out once before."
+            "And now it's changing its tactics to avoid the same fate."
+            show kylie whining
+            kylie.say "Maybe you're right, [hero.name]."
+            show kylie sadhappy
+            kylie.say "We shouldn't rush things."
+            show kylie normal
+            "I nod, happy to have managed to dodge that particular bullet."
+            
+    "I shake my head to clear it. That's about all I can take for today."
+    "My mind already racing as I try to make sense of my feelings for her."
+    mike.say "I think our time's about up for today."
+    "As I move to leave, she watches me like we just shared something tender."
+    hide kylie
+    show kylie jail shout
+    kylie.say "Okay, [hero.name]."
+    kylie.say "You're all that I'll think about until next time."
+    show kylie normal
+    
+    if kylie.flags.rape:
+        if kylie.is_visibly_pregnant:
+            kylie.say "Next time... We should talk about the fact that there's not just us to consider."
+            "She touches her stomach where a bump is already showing."
+        else:
+            kylie.say "Next time... I might have news. The kind that changes everything."
+            "She touches her stomach lightly and gives me a small, secretive smile."
+    else:
+        kylie.say "Next time, maybe we can talk about moving on. Together."
+
+    hide kylie with dissolve
+    "I don't answer. But as I walk away, I feel her eyes on my back."
+    show bg black with dissolve
+    $ game.room = "policestation"
+    
+    $ kylie.flags.next_visit = round(game.days_played + kylie_visit_delay * next_visit_delay_mod * (0.1 if debug_kylie_mod else 1))
+    if debug_kylie_mod:
+        "DEBUG: current day: [game.days_played], next visit day: [kylie.flags.next_visit], progress: [kylie.flags.therapy_progress]"
+    return
+
+#Therapy event 2
+label kylie_prison_visit_therapy_2:
+    if debug_kylie_mod:
+        "DEBUG: kylie_prison_visit_therapy_2"
+        
+    $ next_visit_delay_mod = 1
+    
+    scene bg jail with fade
+    "Kylie greets me with a grin like she knows a joke that I don't."
+    show kylie a jail crazysad with dissolve
+    kylie.say "So, guess what? I've been 'making progress'."
+    kylie.say "That's what the therapist said. 'Progress'. Isn't that cute?"
+    show kylie a crazyhappy
+    "She rolls her eyes, clearly enjoying the performance."
+    kylie.say "Apparently, I 'externalize responsibility'. Can you believe that?"
+    show kylie a sadhappy
+    "She studies me, gauging my reaction."
+    kylie.say "They keep asking me why I did it. I tell them the same thing every time. Because I love you."
+    kylie.say "I don't understand why they can't just get it."
+    kylie.say "I mean, I admit that I may have pushed a bit too hard and bit too early."
+    show kylie a happy
+    kylie.say "But we can get past this. I know we can."
+
+    if kylie.is_visibly_pregnant:
+        show kylie a shy
+        "She presses her hand lightly to her stomach, like she's testing the idea again."
+
+    show kylie a talkative
+    kylie.say "Anyway, I'm saying all the right things. Smiling when I'm supposed to. Making eye contact. Very convincing."
+    kylie.say "They'll write their little report, and then we can get on with our lives. Together."
+    show kylie a normal
+    "There's a flicker of something beneath the surface."
+    "Doubt? But it vanishes before I can name it."
+
+    menu:
+        "Encourage her":
+            $ kylie.flags.therapy_progress += 1
+            
+            show kylie a annoyed
+            mike.say "If you're faking it, you're only wasting your own time."
+            mike.say "This could actually help you. If you let it."
+            show kylie a crazysad
+            "Kylie smirks, but there's less confidence behind it now."
+            kylie.say "But I don't need help. What would I need help for?"
+            mike.say "So you understand why all of this happened. Why you keep hurting people you claim to love."
+            show kylie a stuned
+            "That lands. Her mouth opens like she wants to argue, but nothing comes out."
+
+        "Scold her":
+            $ next_visit_delay_mod = kylie_visit_delay_modifier
+            
+            mike.say "You're treating this like a joke, and it's exhausting."
+            mike.say "You're not clever, Kylie. You're sick. And if you keep pretending you're not, you'll never get out of this."
+            show kylie a sad
+            kylie.say "Wow. Harsh today, huh?"
+            show kylie y sadhappy
+            "She tries to play it off with a grin, but her voice wavers just slightly at the edges."
+            show kylie a sad
+            kylie.say "I thought you of all people would understand."
+            mike.say "Yeah, well, you're not making it easy."
+
+    "She doesn't respond right away. This isn't how she expected this to go."
+    "She's clearly still clinging to that imaginary world she has built."
+    "It doesn't last, though, as I can practically see her shift gears in her head."
+    show kylie a shy
+    kylie.say "They said next session we might talk about the past. Childhood stuff."
+    kylie.say "I don't really think there's any point, but if it makes them happy..."
+    "She doesn't elaborate. I don't press her."
+    "There is a lot still hanging in the air between us, a lot to be said."
+    "Yet neither of us seem able to put it into words."
+    "I briefly look back at her as I leave. Perhaps I'm just imagining things."
+    "But I could swear I see something uncertain lingering in her eyes."
+    hide kylie with dissolve
+    show bg black with dissolve
+    $ game.room = "policestation"
+    
+    $ kylie.flags.next_visit = round(game.days_played + kylie_visit_delay * next_visit_delay_mod * (0.1 if debug_kylie_mod else 1))
+    if debug_kylie_mod:
+        "DEBUG: current day: [game.days_played], next visit day: [kylie.flags.next_visit], progress: [kylie.flags.therapy_progress]"
+    return
+
+#Therapy event 3
+label kylie_prison_visit_therapy_3:
+    if debug_kylie_mod:
+        "DEBUG: kylie_prison_visit_therapy_3"
+        
+    $ next_visit_delay_mod = 1
+    
+    scene bg jail with fade
+    "Kylie greets me more quietly this time. No grin or bravado, false or otherwise."
+    show kylie a jail normal with dissolve
+    kylie.say "Therapy's... weird."
+    "She pauses, like she's waiting for me to laugh, but I don't."
+    kylie.say "They keep asking questions I didn't think mattered. Not you."
+    kylie.say "About before. About my sister. About... high school."
+    show kylie a sad
+    kylie.say "I told them it's not relevant. That this is all about you. But they keep circling back like there's something else."
+    "I'm pretty sure that there is, but I don't say it."
+    show kylie a annoyed
+    kylie.say "It's not like I was always like this, you know. I didn't just wake up one day and decide to be..."
+    show kylie a stuned
+    "She suddenly stops with a frown."
+    kylie.say "Sorry. That sounded like... Never mind."
+    "She pauses for a moment before continuing."
+
+    if kylie.is_visibly_pregnant:
+        show kylie a shy
+        "Her hand drifts briefly across her stomach, almost reflexively."
+        kylie.say "I told them this was supposed to make everything better. That you'd finally understand that we were meant to be."
+        show kylie a sad
+        kylie.say "Now... I'm not so sure."
+
+    show kylie a sad
+    kylie.say "Do you think people like me can actually change?"
+    "Her voice is thin. If she's still faking it, she's doing a very convincing job."
+
+    menu:
+        "Encourage her":
+            $ kylie.flags.therapy_progress += 1
+
+            mike.say "Yes. If you really want to. If you're honest about it, and you work at it, yeah, I think you can."
+            "She looks away quickly, almost like she's embarrassed."
+            kylie.say "I don't even know what that version of me would look like."
+            mike.say "That's what therapy's for. To help you find out."
+            kylie.say "I'm scared I won't like who I used to be."
+            kylie.say "And I'm terrified I won't like who I'll become."
+
+        "Express doubt":
+            $ next_visit_delay_mod = kylie_visit_delay_modifier
+            
+            show kylie a annoyed
+            mike.say "I think it depends on whether you're still lying to yourself."
+            mike.say "If you're just saying what they want to hear, then no, nothing's going to change."
+            show kylie a sad
+            "She doesn't answer right away."
+            kylie.say "I don't know anymore when I'm lying and when I'm just... hoping too hard."
+            kylie.say "Sometimes I really believe the things I say. That's the scary part."
+
+    "For a long time, she says nothing more."
+    "Then she schools her features and takes a deep breath."
+    show kylie a normal
+    kylie.say "I said something last week I didn't expect to."
+    kylie.say "I told them I felt... ashamed. Of what I did."
+    "It's not a full admission."
+    "But for once, she isn't twisting it into something romantic. That's new."
+    "It's not much, but it's something."
+    show kylie a shy
+    kylie.say "Anyway. That's... that's all."
+    "It feels like she wanted to say something more. Or maybe ask me to say something."
+    "But she doesn't."
+    "I watch her for a moment before I leave. She doesn't follow me with her eyes this time."
+    hide kylie with dissolve
+    show bg black with dissolve
+    $ game.room = "policestation"
+    
+    $ kylie.flags.next_visit = round(game.days_played + kylie_visit_delay * next_visit_delay_mod * (0.1 if debug_kylie_mod else 1))
+    if debug_kylie_mod:
+        "DEBUG: current day: [game.days_played], next visit day: [kylie.flags.next_visit], progress: [kylie.flags.therapy_progress]"
+    return
+
+#Therapy event 4
+label kylie_prison_visit_therapy_4:
+    if debug_kylie_mod:
+        "DEBUG: kylie_prison_visit_therapy_4"
+        
+    $ next_visit_delay_mod = 1
+    
+    scene bg jail with fade
+    "Kylie is already waiting when I arrive. Her eyes flick up when she sees me, but she doesn't smile."
+    show kylie a jail sad with dissolve
+    "No greeting, she simply starts speaking."
+    kylie.say "I told them something today."
+    kylie.say "I said I think I've always been... afraid people would leave me if I didn't make them stay."
+    show kylie a annoyed
+    kylie.say "Not just you. Everyone. My sister, friends, teachers. I always thought love was something I had to force."
+    "She glances down, picking at the corner of her sleeve."
+
+    if kylie.is_visibly_pregnant:
+        show kylie a normal
+        kylie.say "I used to think this..."  
+        "She gestures vaguely at herself, at her body."
+        kylie.say "...would make you stay. That once there was something you couldn't walk away from, you wouldn't want to."
+        show kylie a sad
+        kylie.say "But even now... I don't know if I really wanted a child or just a guarantee."
+
+    kylie.say "It's messed up, right? That I thought hurting you was the same thing as holding on to you."
+    show kylie a sad
+    kylie.say "I used to tell myself that you really loved me. That it was just something I had to do."
+    kylie.say "And even if I messed up, you'd understand. You'd forgive me. You'd stay."
+    kylie.say "And I told them that at first. I told them that a lot."
+    kylie.say "But I've had a lot of time to think here."
+    show kylie a annoyed
+    kylie.say "Nothing but time, in fact."
+    show kylie a sad
+    kylie.say "And the more I think about it, the more hollow it seems."
+
+    menu:
+        "Encourage her":
+            $ kylie.flags.therapy_progress += 1
+
+            mike.say "It matters that you're saying it now. That you're not hiding behind excuses anymore."
+            mike.say "I didn't think I'd ever hear you say any of this."
+            "She pauses for a moment, perhaps looking for something to say."
+            kylie.say "I thought if I really looked at myself too closely, I'd break."
+            kylie.say "But maybe that's the point."
+            kylie.say "Maybe you need to break something a little to fix it."
+
+        "Doubt her":
+            $ next_visit_delay_mod = kylie_visit_delay_modifier
+            
+            show kylie a annoyed
+            mike.say "Words don't erase what happened. You don't get credit just for noticing it now."
+            mike.say "You still chose to hurt me. You still wanted control."
+            show kylie a sad
+            kylie.say "I know."
+            kylie.say "I'm not asking to be forgiven. I just..."
+            kylie.say "Nevermind."
+
+    show kylie a normal
+    kylie.say "Anyway, they asked me what I think love is now. I said I didn't know."
+    kylie.say "But I know it's not this. Not what I did. Not what I felt when I did it."
+    show kylie a shy
+    kylie.say "I know it's not a lot, but it's the best I can do."
+    "She looks tired. Like her confession took everything she had."
+    "Maybe she meant it. Maybe she didn't. But I got the distinct impression that, maybe for the first time, her words were not for me."
+    "They were for her."
+    "Neither of us have much more to say after that."
+    hide kylie with dissolve
+    show bg black with dissolve
+    $ game.room = "policestation"
+    
+    $ kylie.flags.next_visit = round(game.days_played + kylie_visit_delay * next_visit_delay_mod * (0.1 if debug_kylie_mod else 1))
+    if debug_kylie_mod:
+        "DEBUG: current day: [game.days_played], next visit day: [kylie.flags.next_visit], progress: [kylie.flags.therapy_progress]"
+    return
+
+#Therapy event 5
+label kylie_prison_visit_therapy_5:
+    if debug_kylie_mod:
+        "DEBUG: kylie_prison_visit_therapy_5"
+        
+    scene bg jail with fade
+    "As I arrive, I see kylie.say with her hands folded, eyes low. She doesn't look up as I approach."
+    show kylie a jail sad with dissolve
+    "She doesn't even acknowledge my presence before she starts speaking, her voice low and flat."
+    kylie.say "I've been trying to write a letter. For you."
+    kylie.say "But everything I put down either sounded like an excuse... or like I was trying to make you feel sorry for me."
+    "She snorts briefly, not quite a laugh. When she continues, her voice is more harsh."
+    kylie.say "I tore it up."
+    "She finally looks up at me, her expression blank."
+    kylie.say "So I'll just say it."
+    show kylie a sad
+    kylie.say "I hurt you. I crossed a line. A line I shouldn't even have been close to."
+    kylie.say "And I made you feel unsafe. I made you afraid of me."
+    kylie.say "And I told myself it was love."
+
+    if kylie.is_visibly_pregnant:
+        kylie.say "I used to think that having your child meant we'd be bound together."
+        kylie.say "But it doesn't fix anything. It just... makes things more complicated."
+        kylie.say "Makes what I did even worse."
+        
+    "She looks away then, bracing herself as if preparing for an impact."
+
+    menu:
+        "Encourage her":
+            $ kylie.flags.therapy_progress += 1
+
+            show kylie a annoyed
+            mike.say "You've come a long way, Kylie."
+            mike.say "I've seen how hard this has been for you."
+            mike.say "But you're trying, and I'm proud of you for that."
+            show kylie a sad
+            mike.say "You're not the same person you were when this started."
+            "She looks down quickly, but I catch the flicker of something in her expression. Relief, maybe. Or gratitude."
+            kylie.say "That means more to me than I know how to say."
+            kylie.say "I... I want to keep going. I don't want to be that girl again."
+
+        "Be reserved":
+            show kylie a annoyed
+            mike.say "It's good that you're finally seeing things clearly. But it took you a long time to get here."
+            mike.say "And the damage you did... It doesn't just disappear because you're trying now."
+            show kylie a sad
+            kylie.say "I know. I just couldn't face it before."
+            mike.say "I don't want to shut you down. I really don't."
+            mike.say "But wanting to change isn't the same as actually changing. And there's still a long road ahead."
+            kylie.say "I get it."
+            "She closes her eyes a moment, nodding to herself."
+            kylie.say "I'll keep trying."
+
+    show kylie a sad
+    kylie.say "I know I don't deserve forgiveness. I can't undo what I did. I can't fix it."
+    kylie.say "But I needed to say it."
+    kylie.say "That I'm sorry. I'm so, so sorry."
+    "She lowers her head again. Silent."
+    "A part of me wonders if this is just another trick."
+    "But something tells me that it's not."
+    mike.say "Kylie..."
+    "I let her name hang for a moment."
+    "Do I believe her?"
+    "I may not be able to forget..."
+    "But can I forgive her?"
+    "For a long time, I say nothing."
+    "Then I take a deep breath."
+
+    menu:
+        "Forgive her":
+            $ kylie.flags.forgiven = True
+            
+            mike.say "I forgive you."
+            show kylie y stuned
+            "She stares at me as if not quite believing what she just heard."
+            kylie.say "Y- you... what?"
+            "Her voice is small. Fragile."
+            mike.say "I forgive you, kylie.say."
+            kylie.say "I... but... why?"
+            "She is still staring at me, emotions flickering across her face."
+            "Emotions I can't quite place. Disbelief? Guilt? Maybe even hope."
+            mike.say "To be honest, I never expected to hear those words from you."
+            mike.say "The way you were... I was more than ready to wash my hands of you. Lock you up and throw away the key."
+            "My voice is calm. Even now my chest tightens at the memory, but I push through."
+            mike.say "But you've changed. You're not the girl you used to be."
+            mike.say "And I think I like this you better."
+            show kylie y whining
+            "I sigh before continuing."
+            mike.say "Look, it doesn't mean I've forgotten what happened."
+            mike.say "Or that things will just go back to the way they were."
+            mike.say "But I believe that you're trying, and that matters a great deal."
+            mike.say "And if you're trying, the least I can do is try as well."
+            show kylie a sad
+            kylie.say "I didn't think... expect that... I..."
+            "Her voice drops to a whisper."
+            kylie.say "...thank you..."
+
+        "Don't forgive her":
+            $ kylie.flags.forgiven = False
+            
+            "I try to say the words, but something stops me."
+            "It's not that I don't believe that she's trying."
+            "But the memories are still too fresh. Too raw."
+            mike.say "I know you are, kylie.say."
+            mike.say "I want to forgive you."
+            mike.say "I really do."
+            "She looks up at me then. Sad, but calm. Understanding."
+            mike.say "I just can't."
+            "She remains silent as she looks at me. There's no surprise there. She expected this."
+            "Finally she speaks."
+            kylie.say "I understand."
+            kylie.say "I didn't expect you to."
+            kylie.say "I just... I wanted you to know."
+            "A strange ache settles in my chest."
+            "Which feels silly, now that I think about it."
+            "After all, I'm the victim here. No one could expect me to just forgive and forget, just like that."
+            "And yet, without thinking, I find myself throwing out a life-line."
+            mike.say "Look, I'm not saying I never will."
+            mike.say "I'm sure it will happen. Eventually."
+            mike.say "It's just that... I'm not ready. Not yet."
+            mike.say "But I will try. And perhaps then we can start over."
+            show kylie a sadhappy
+            "She gives me a sad smile."
+            kylie.say "Thank you. I... would like that."
+        
+    "For several minutes, neither of us say anything, just contemplating what was said."
+    show kylie a normal
+    "Kylie is the first to break the silence."
+    "She looks at me, quieter now. Something about her posture has changed. Not relaxed, but less guarded."
+    kylie.say "Whatever happens next... I just wanted you to hear it from me. Not from a report, not from anyone else."
+    show kylie a shy
+    kylie.say "Even if it doesn't change anything."
+    "I nod once. There's nothing else to say."
+    "Then, as I leave, I realize something's different."
+    
+    if not kylie.flags.forgiven:
+        "I wasn't ready to forgive her today. Maybe I won't be for a long time. But..."
+    
+    "For the first time, I no longer feel my stomach tightening whenever I look at her."
+    hide kylie with dissolve
+    show bg black with dissolve
+    $ game.room = "policestation"
+    
+    $ kylie.flags.next_visit = None
+    if debug_kylie_mod:
+        "DEBUG: current day: [game.days_played], next visit day: [kylie.flags.next_visit], progress: [kylie.flags.therapy_progress]"
+    return
+
+#Kylie alternative trial arrangement
+label kylie_alt_trial_arrangement:
+    if debug_kylie_mod:
+        "DEBUG: kylie_alt_trial_arrangement"
+        
+    "Normally I just slope into the hallway when I hear the mail hit the doormat and look it over."
+    "That's because I can tell from a glance if there's anything worth my attention in there."
+    "But most of it is usually circulars, advertising and those scam promotions claiming you've won a prize."
+    "So usually I take one glance and then walk away to do something more productive with my time."
+    "But today there's something on the doormat that catches my eye."
+    "It's a pretty official-looking letter in a fancy envelope with a printed address."
+    "And it has my name printed on there too, so I guess it's for me."
+    "Stooping to pick it up, I also see the words {b}'Private & Confidential'{/b} on there too!"
+    "I have to admit, the sends a shiver down my spine."
+    "Hell, it's even enough to make my ass tighten up!"
+    "This thing has bad news written all over it."
+    "I already feel like it's going to be a demand for money or something similarly unwelcome."
+    "But there's no sense in trying to avoid the inevitable."
+    play sound  paper_ripping_1
+    "So I tear open the envelope as soon as I stand up."
+    play sound  paper
+    "Then I unfold and start to read the contents right there in the hallway."
+    "My stomach lurches as soon as I see an official logo on the letter too."
+    with vpunch
+    "Shit - it's from the courthouse!"
+    "Something about me needing to attend a trial there."
+    "And it's for...what exactly?"
+    "And here I was thinking that I'd probably avoid jury duty."
+    "I'm already scanning the letter, looking for the exemptions when I realise my mistake."
+    "This isn't about jury duty."
+    "It's about Kylie."
+    "Her trial's been scheduled."
+    "And I'm being called as a witness."
+    
+    if kylie.flags.therapy_progress > 0:
+        "I knew this was coming, of course. She's been in therapy while waiting for trial."
+        "She certainly needed it. For a while, I wasn't sure she was even capable of taking it seriously."
+        if kylie.flags.therapy_progress >= 5:
+            "And she's come far. Owning her actions. Apologizing. Maybe even starting to understand herself."
+            if kylie.flags.forgiven:
+                "I forgave her. I wasn't sure if I meant it at the time..."
+                "But standing here, letter in hand, I realize I do."
+                "I haven't forgotten. I probably never will. But still..."
+                "It's release, of a kind. For both of us, I hope."
+            else:
+                "I couldn't forgive her then. Maybe I still can't."
+                "But I want to. And that has to count for something."
+            "After all, doesn't everyone deserve a second chance?"
+        elif kylie.flags.therapy_progress >= 4:
+            "But she surprised me."
+            "She started opening up. Not just about what she did to me, but the reasons she had to convince herself."
+            "There was guilt in her eyes the last time we spoke. Real guilt, not just another twisted justification."
+            "I don't know if that makes her worthy of forgiveness, but it's a start."
+        elif kylie.flags.therapy_progress >= 3:
+            "But she's shown progress. Slow, awkward progress, but still something."
+            "I've seen her struggle with things she used to deny outright."
+            "She said she felt ashamed. That word stuck with me."
+            "Not everything she says lands the way it should, but at least now it feels like she's listening, maybe for the first time."
+        else:
+            "But I feel like she's just going through the motions."
+            "Maybe she thinks if she plays the part long enough, she'll convince the system that she's better."
+            "She already convinced herself that there's no need to try."
+            "She still leans on the idea that what happened was a mistake. A misread moment. An unfortunate consequence of love."
+            "If there's a part of her that knows better, she's burying it deep."
+        
+        "Still, as look at the letter in my hand, I can't help but remember those conversations we had."
+        "Whatever happens in court, I've seen parts of her no one else will."
+        "One way or another, I have to face her this one last time."
+        "And I don't know what will happen when I do."
+    else:
+        "I lean back against the wall, the letter crumpled in my hand."
+        "And when I say lean, I kind of mean collapse and the wall holds me up."
+        "Man...I thought that this was almost over."
+        "Kylie's behind bars, and there's more than enough evidence to send her down."
+        "I was expecting to be able to forget all about what happened until she was in jail."
+        "But I suppose that was more than a little naive of me."
+        scene bg livingroom at blur(8), dark
+        show kylie yandere knife at center, zoomAt (1.2, (640, 800))
+        show kylie at center, traveling (1.75, 1.0, (640, 1200))
+        pause 1.0
+        scene bg livingroom with dissolve
+        "I mean, I was pretty much to only witness to what Kylie did that night."
+        "And it's not like she's going to hold up her hands and admit to being guilty."
+        "Taking a deep breath, I force myself to stand up."
+        "Then I straighten out the letter in my hand."
+        "I need to read this thing properly, to find out what's expected of me."
+        "After all, I have to do everything I can to see that justice is done."
+        "And what about me too?"
+        "If Kylie gets away with this, then she's going to be coming for me."
+        "For all I know, she could still be convinced that she loves me."
+        "That we're supposed to be together!"
+        "Doing the best I can to look confident as I start to read the letter again."
+        "But I can still feel the fear twisting in my gut the whole time."
+        "Did Kylie really get to me that much?"
+        "Am I really that afraid of her?"
+    
+    "I guess I'm going to find out when I'm in the witness stand!"
+    $ hero.calendar.add(game.days_played + 3, LabelAppointment((10, 22), "kylie", "Attend Kylie's trial", "kylie_alt_trial", "kylie_alt_trial_missed"))
+    scene bg black with dissolve
+    return
+
+#Returns the initial score for the alternative trial
+label calc_kylie_alt_trial_score:
+    #Trial score determining the outcome of the trial
+    $ trial_score = 0
+    $ trial_score += kylie.flags.therapy_progress * 10
+    $ trial_score += (10 if kylie.flags.forgiven else 0)
+    $ trial_score += (-10 if kylie.flags.agreed_conjugal_visit else 0)
+    #Normally successful rape always results in pregnancy, so these cancel each other out. She may however have become pregnant prior to the attack and then failed it
+    $ trial_score += (10 if kylie.pregnant or kylie.flags.was_pregnant else 0)
+    $ trial_score += (-10 if kylie.flags.rape else 0)
+    
+    if debug_kylie_mod:
+        "DEBUG: calc_kylie_alt_trial_score. Score: [trial_score]"
+        "DEBUG: score components - therapy: [kylie.flags.therapy_progress * 10], forgiveness: [(10 if kylie.flags.forgiven else 0)], conjugal: [(-10 if kylie.flags.agreed_conjugal_visit else 0)], pregnancy: [(10 if kylie.pregnant or kylie.flags.was_pregnant else 0)], rape: [(-10 if kylie.flags.rape else 0)]"
+        
+    return trial_score
+
+#Sets the flag for alterantive trial outcome based on thresholds
+label set_kylie_alt_trial_result(trial_score):
+    if debug_kylie_mod:
+        "DEBUG: set_kylie_alt_trial_result([trial_score])"
+        
+    $ DONE["set_kylie_alt_trial_result"] = game.days_played
+    
+    if trial_score > 70:
+        $ kylie.flags.alt_trial_outcome = 3
+    elif trial_score > 45:
+        $ kylie.flags.alt_trial_outcome = 2
+    elif trial_score > 0:
+        $ kylie.flags.alt_trial_outcome = 1
+    else:
+        $ kylie.flags.alt_trial_outcome = 0
+    
+    #Kylie will stick around if she was released and the player chose to forgive her
+    if kylie.flags.alt_trial_outcome == 3 and kylie.flags.forgiven:
+        $ kylie.flags.schedule = "default"
+        $ kylie.flags.nodate = False
+        $ kylie.flags.noproposedate = False
+        $ kylie.yandere.max = 0
+        $ kylie.yandere -= 100
+        
+        #Simulate all redemption path events done so they don't get triggered
+        $ DONE["kylie_event_07a"] = game.days_played
+        $ DONE["kylie_event_08a"] = game.days_played
+        $ DONE["kylie_event_09a"] = game.days_played
+        $ DONE["kylie_event_10a"] = game.days_played
+
+        #Undo any yandere path events done. Should not be needed if yandere is locked to 0
+        #$ DONE["kylie_event_07b"] = None
+        #$ DONE["kylie_event_08b"] = None
+        #$ DONE["kylie_event_09b"] = None
+        #$ DONE["kylie_event_10b"] = None
+        #$ DONE["kylie_event_11b"] = None
+        
+        $ readjustTamingHarem()
+    else:
+        call set_kylie_gone_alt from _call_set_kylie_alt_trial_result
+        
+    return
+
+#Removes Kylie from the game
+label set_kylie_gone_alt:
+    $ kylie.flags.engagedmike = False
+    $ kylie.flags.nopropose = True
+    $ kylie.flags.nopreg = True
+    $ Harem.leave_by_name("taming", "kylie")
+    $ hero.calendar.find_and_remove(girl="kylie")
+    $ kylie.set_gone_forever()
+    return
+
+#Kylie alternative trial
+label kylie_alt_trial:
+    if debug_kylie_mod:
+        "DEBUG: kylie_alt_trial"
+        
+    call calc_kylie_alt_trial_score from _call_kylie_alt_trial_score_calc
+    $ trial_score = _return
+    
+    #Hero choice score as determined by player choices
+    $ hero_score = 0
+    $ hero_score_mod = 0.5 + min(hero.charm, 80)/160 + min(hero.knowledge, 60)/120
+    
+    if debug_kylie_mod:
+        "DEBUG: TRIAL START - progress: [kylie.flags.therapy_progress], forgiven: [kylie.flags.forgiven], conjugal: [kylie.flags.agreed_conjugal_visit], rape: [kylie.flags.rape], pregnancy: [kylie.pregnant or kylie.flags.was_pregnant], initial trial score: [trial_score]"
+    
+    "I'm all dressed up in what I hope is a respectable-looking suit."
+    "I've been over what I have to say in my head more than a hundred times."
+    "And I keep telling myself that all I have to do is tell the truth."
+    "But still I'm sweating like crazy and feeling like a bag of nerves."
+    "So when they finally call me to the stand, I almost jump out of my skin!"
+    show kylie trial witness at center, zoomAt(1.5,(940,1075)) with fade
+    "I walk to the witness stand, trying to keep my gaze ahead of me."
+    "Most of the time I've been in the courtroom, I was staring at the floor."
+    "And a good deal of what's been said just went right over my head."
+    "But now I find myself looking up for the first time."
+    show kylie trial witness at center, traveling(1.85, 2.0,(240,1275))
+    "And when I do so, it's straight into Kylie's eyes."
+    "The sight of her sitting there hits me like a punch on the jaw."
+    "Instantly I'm back in the room on the night of the murder."
+    "Part of me is expecting her to jump out of her seat and run at me."
+    "But instead she just sits there, staring at me with an oddly calm look on her face."
+    
+    if kylie.flags.therapy_progress >= 4:
+        "Not numb, not resigned. Just calm."
+        "I've seen that calm in her before, when she started being honest with herself."
+        "Not just about what she did to me, but about how twisted her own reasons were."
+        "She's at peace, not because she believes she did nothing wrong, or that everything will work out for her."
+        "She's at peace because she has accepted that it might not..."
+        "...and she's fine with that."
+    elif kylie.flags.therapy_progress >= 2:
+        "Her expression is hard to read. Still. Controlled."
+        "I remember seeing glimmers of understanding in her. Moments where she almost said what mattered."
+        "But that's all. Glimpses. Did she ever truly open up to me? Or to herself?"
+        "Maybe she learned enough to mimic sincerity, or maybe she really was starting to change."
+    else:  # 0–1
+        "At first, I can't put my finger on it. But then I realize: it's too calm."
+        "I've seen that calm before. It's the same mask she wore when things started to unravel."
+        "The kind of calm that hides obsession and denial just beneath the surface."
+        "I don't think she regrets what she did. I don't think she even believes she did anything wrong."
+        "She's not preparing for a verdict. She's waiting to be let go. Back to the fantasy that brought her here."
+    
+    "Kylie smiles as soon as our eyes meet."
+    "Like we're old friends bumping into each other in the street."
+    
+    if kylie.flags.therapy_progress >= 4:
+        "And I find myself giving her a slight smile in return."
+    elif kylie.flags.therapy_progress >= 2:
+        "I don't return it, still undecided on what I really want here."
+    else:
+        "But all I can see is the same look she had on her face that night."
+        
+    "Judge Clooney" "Ahem..."
+    hide kylie
+    show kylie trial witness
+    with hpunch
+    "It's only when I hear the judge cough that I snap out of it."
+    "Someone offers me a copy of the bible."
+    "And I put my hand on it like I'm on autopilot."
+    "Judge Clooney" "Do you swear to tell the truth..."
+    "Judge Clooney" "The whole truth..."
+    "Judge Clooney" "And nothing but the truth?"
+    mike.say "I..."
+    mike.say "I do."
+    "The judge nods, and the questioning begins in earnest."
+    "Once we're into it, things go pretty much as you'd expect."
+    "The lawyer defending Kylie tries to make me admit that she's disturbed."
+    "But that she really didn't know what she was doing that night."
+    "And the lawyer for the prosecution wants me to say that she's a cold-blooded killer."
+    "That she's using the insanity defense to hide the fact she knew what she was doing."
+    "The truth is that the pair of them are driving {b}me{/b} crazy!"
+    "They both want me to say exactly what'll make their case."
+    "But the one thing that they manage to do is make me actually think for myself."
+    "And for the first time, I know that I'm weighing it all up in my head."
+    "So as soon as I get the chance, I decide to speak up for myself."
+    mike.say "Your honour..."
+    
+    menu:
+        "Fully support her" if kylie.flags.therapy_progress >= 5 and kylie.flags.forgiven:
+            $ hero_score = 20
+            
+            mike.say "I know that what Kylie did was wrong. After all, I was there."
+            mike.say "By all rights I should hate her for what she did."
+            mike.say "But I've also seen what happened next. How she has changed."
+            "I can hear gasps from the people watching in the public gallery."
+            "And I know that some may be wondering why I'm defending the person who assaulted me."
+            "But I try to ignore that thought and press on."
+            mike.say "She had to take a hard look at herself and didn't like what she was."
+            mike.say "She has come to understand what she did. She's taken responsibility."
+            mike.say "What happened can't be undone. But I believe she understands that now."
+            mike.say "She's not the same person who hurt me. And I wouldn't be saying this if I didn't truly believe that."
+            mike.say "I don't think punishing her here will make anything better."
+            mike.say "Because if it's punishment she deserves, I think she's already punishing herself plenty."
+        "Acknowledge her progress" if kylie.flags.therapy_progress >= 3:
+            $ hero_score = 10
+            
+            mike.say "I know that what Kylie did was wrong. After all, I was there."
+            mike.say "By all rights I should hate her for what she did."
+            mike.say "But I've also seen what happened next. The effort she has made."
+            "I can hear gasps from the people watching in the public gallery."
+            "And I know that some may be wondering why I'm defending the person who assaulted me."
+            "But I try to ignore that thought and press on."
+            mike.say "She's trying. And while I don't know if that changes anything today..."
+            mike.say "...it should at least be taken into account."
+        "Stay neutral":
+            $ hero_score = 0
+            
+            mike.say "I'm here today not just as the victim, but as a witness."
+            mike.say "I'm here to answer your questions, truthfully and to the best of my ability."
+            mike.say "I believe I have done just that. Given you the facts as I know them."
+            mike.say "I can't speak to what's in her head or heart. I'm not an expert."
+            mike.say "I can only tell you what happened."
+            mike.say "And I think the rest is up to you."
+        "Argue against her" if kylie.flags.therapy_progress <= 2:
+            $ hero_score = -10
+            
+            mike.say "You've heard her testimony. I have to admit, she did well."
+            mike.say "She's good at that. Sounding like she means it. I've seen that firsthand."
+            "I can hear gasps from the people watching in the public gallery."
+            "And I know that some of the Kylie's relatives must be sitting out there."
+            "Maybe [girlssister.name] is amongst them too."
+            "But I try to ignore that thought and press on."
+            mike.say "I fell for it myself. If I didn't know better, I might've fallen for it again today."
+            mike.say "But that's the problem. You can never tell. Is it real change, or just another performance?"
+            mike.say "She can twist things around so easily, making herself look like the victim. Look so sincere."
+            mike.say "Even now, I can't say for sure."
+            mike.say "If she walks free today, I don't know what she'll do next."
+            mike.say "But I do know what she's capable of. And I don't want to experience it again."
+
+    $ trial_score += round(hero_score * hero_score_mod)
+    call set_kylie_alt_trial_result(trial_score) from _call_kylie_alt_trial_result_set
+    
+    if debug_kylie_mod:
+        "DEBUG: TRIAL MID - hero_score: [hero_score], hero_score_mod: [hero_score_mod], current trial score: [trial_score], outcome: [kylie.flags.alt_trial_outcome]"
+    
+    "As I fall silent, the gallery erupts in murmurs."
+    "Too quiet for me to make out, the words, or even the tone."
+    "The judge gives me a thoughtful look before announcing my dismissal."
+    "It is then that I happen to glance over at Kylie."
+    "She's looking straight at me, and our eyes meet."
+    if hero_score >= 1:
+        "She gives me a soft smile. Not one of elation, just thankful."
+    elif hero_score == 0:
+        "She gives me a blank look in return, her face unreadable."
+    else:
+        "She looks at me sadly, as if I had just betrayed her."
+    "The next thing I know, there's someone ushering me out of the witness stand."
+    "Which I guess means that the judge has heard all they want to from me."
+    "So now all I can do is go back to my seat and wait to see what happens."
+    "There's some more legal wrangling from both sides."
+    "But I find it hard to follow any of it as I'm lost in my own thoughts."
+    play sound ["<from 0 to 0.3>sd/judge_hammer.ogg", "<from 0 to 0.3>sd/judge_hammer.ogg", "<from 0 to 0.3>sd/judge_hammer.ogg"]
+    "What does catch my attention though, is when the judge hammers down his gavel."
+    hide kylie
+    show kylie trial witness at center, zoomAt(1.9,(680,1360))
+    with fade
+    "Judge Clooney" "We have now heard the arguments of both the prosecution and the defense."
+    "Judge Clooney" "We have considered the testimony of expert witnesses, including the mental health professionals involved in the defendant's evaluation and care."
+    "Judge Clooney" "We have reviewed the findings of the investigation, the physical evidence, and the sequence of events as established during this trial."
+    "Judge Clooney" "And finally, we have heard the testimony of the victim."
+    "He pauses. The courtroom is silent, as if all present are collectively holding their breath waiting for what comes next."
+    "Judge Clooney" "There is no doubt that the defendant's actions on the night in question caused real harm."
+    "Judge Clooney" "And it is the opinion of this court, supported by expert testimony, that the defendant was suffering from a significant psychological disturbance at the time."
+    "Another pause. I can almost hear my own heart beating like a drum."
+    
+    if kylie.flags.alt_trial_outcome == 3:
+        "Judge Clooney" "However, it is equally clear to this court that the defendant has made considerable progress under clinical supervision."
+        "Judge Clooney" "She has demonstrated genuine insight into her actions and has accepted responsibility for the harm she caused."
+        "Judge Clooney" "The professionals tasked with her treatment have confirmed a significant reduction in risk, and recommend that she no longer be considered a danger to others."
+        "He pauses. At first there is only a stunned silence in the courtroom."
+        "Then I hear whispers and murmurs from the gallery. No one seems quite sure how to react."
+        "Judge Clooney" "Given these circumstances, and taking into account the full scope of evidence presented here today..."
+        
+        if hero_score > 0:
+            "Judge Clooney" "...including the affirmations of the victim himself..."
+
+        "Judge Clooney" "...this court finds the defendant not criminally responsible by reason of mental illness."
+        "Judge Clooney" "The time she has already spent in custody and her response to treatment during that period have also been taken into consideration."
+        "Judge Clooney" "Continued involuntary confinement is therefore not warranted."
+        "Judge Clooney" "The defendant will be required to attend court-mandated outpatient therapy, with duration to be determined by the supervising clinician."
+        "Judge Clooney" "Accordingly, she is to be released upon the conclusion of these proceedings."
+    elif kylie.flags.alt_trial_outcome == 2:
+        "Judge Clooney" "However, it is equally clear to this court that the defendant has made measurable progress under clinical supervision."
+        "Judge Clooney" "She has begun to accept responsibility for her actions, and the reports from her treatment team reflect encouraging developments."
+        "There's a ripple through the courtroom. Murmurs, a few gasps. Not everyone seems convinced."
+        "Judge Clooney" "Given these circumstances, and taking into account the full scope of evidence presented here today..."
+        "Judge Clooney" "...this court finds the defendant not criminally responsible by reason of mental illness."
+        "Judge Clooney" "She is to be committed to a secure psychiatric facility for continued treatment and supervision."
+        "Judge Clooney" "Her release will be determined by her supervising clinician, based on the progress she demonstrates."
+        
+        if kylie.flags.rape:
+            "Judge Clooney" "The minimum period of treatment and evaluation shall be no less than three years."
+        else:
+            "Judge Clooney" "The minimum period of treatment and evaluation shall be no less than one year."
+    elif kylie.flags.alt_trial_outcome == 1:
+        "Judge Clooney" "However, the court finds that despite any underlying psychiatric conditions, the defendant retained sufficient awareness of her actions and their consequences."
+        "As he speaks, I hear voices rising in the gallery. Outrage, relief, disbelief. The judge doesn't react, simply continuing with the verdict."
+        "Judge Clooney" "While there have been indications of partial cooperation with treatment, the observed progress has not been sufficient to mitigate the seriousness of the offense or the risk of recurrence."
+        "Judge Clooney" "This court recognizes the need for psychiatric care, but also the continued danger the defendant poses to herself and others."
+        "Judge Clooney" "Accordingly, the defendant is to be committed to a psychiatric facility for mandatory treatment and evaluation."
+        
+        if kylie.flags.rape:
+            "Judge Clooney" "The minimum period of confinement shall be no less than eight years."
+        else:
+            "Judge Clooney" "The minimum period of confinement shall be no less than five years."
+    else:
+        "Judge Clooney" "However, the court finds that despite any underlying psychiatric conditions, the defendant retained full awareness of her actions and their consequences."
+        "As he speaks, I hear voices rising in the gallery. Outrage, relief, disbelief. The judge doesn't react, simply continuing with the verdict."
+        "Judge Clooney" "Reports indicate limited progress during treatment and ongoing resistance to clinical intervention."
+        "Judge Clooney" "This court recognizes the need for psychiatric care, but also finds the defendant poses a severe and continuing threat to public safety."
+        "Judge Clooney" "Accordingly, the defendant is to be committed to a high-security psychiatric facility for long-term mandatory treatment and evaluation."
+        
+        if kylie.flags.rape:
+            "Judge Clooney" "The minimum period of confinement shall be no less than ten years."
+        else:
+            "Judge Clooney" "The minimum period of confinement shall be no less than six years."
+    
+    play sound  judge_hammer
+    "The judge hammers down his gavel again, making it official."
+    "There's still the sound of protests in the background."
+    "But all I feel is an immense sense of relief."
+    "Feeling like I'm being watched, I look up."
+    hide kylie
+    show kylie trial witness
+    with fade
+    "And it's then that I see Kylie staring at me across the courtroom."
+    
+    if kylie.flags.alt_trial_outcome == 3:
+        "She smiles at me softly, briefly holding up her hands in the shape of a heart."
+        "And despite everything, I can't help but give her a smile in return."
+    elif kylie.flags.alt_trial_outcome == 2:
+        "She gives me a faint, bittersweet smile, but there's acceptance in it as well."
+        "We maintain eye contact until the bailiff ushers her out of the courtroom."
+        "I remain seated for a few minute longer."
+        "And I can't help but wonder if this really was for the best. What I wanted."
+        "Or if I could have done something differently."
+    elif kylie.flags.alt_trial_outcome == 1:
+        "Her face is unreadable. Blank, almost bereft of emotion."
+        "And she keeps on staring at me like that even as she's lead away."
+    else:
+        "At first, she looks confused. Like the world has suddenly stopped making sense."
+        "But then something shifts."
+        "Her expression twists into a wide smile, her eyes glinting with something I can't quite place."
+        "Something deeply unsettling."
+        "She blows me a kiss as the bailiff guides her out by her arm, the smile never leaving her face."
+    
+    scene bg black with dissolve
+    return
+    
+#Kylie alternative trial missed
+label kylie_alt_trial_missed:
+    if debug_kylie_mod:
+        "DEBUG: kylie_alt_trial_missed"
+        
+    "..."
+    "....."
+    "{b}DAMN IT!{/b}" with hpunch
+    "I just remember I had to attend Kylie's trial today!"
+    "I can only hope that things turned out as I hoped."
+    "I'm sure I'll find out soon enough."
+    
+    call calc_kylie_alt_trial_score from _call_kylie_alt_trial_missed_calc_score
+    $ trial_score = round(_return * 0.75)
+    call set_kylie_alt_trial_result(trial_score) from _call_kylie_alt_trial_missed_result_set
+    return
+
+#Alternative trial aftermath, Kylie released
+label kylie_alt_trial_aftermath_released:
+    if debug_kylie_mod:
+        "DEBUG: kylie_alt_trial_aftermath_released"
+        
+    show kylie a annoyed
+    kylie.say "[hero.name]."
+    "Her voice is quiet, flat. Acknowledging that I'm there, but giving nothing away."
+    kylie.say "I figured you'd want to put as much distance between us as possible."
+    kylie.say "And honestly... I wouldn't have blamed you."
+    "She doesn't meet my eyes. There's a small tremble in her voice, like she's been holding something in for too long."
+    kylie.say "After everything I did, I deserved nothing from you."
+    kylie.say "Nothing good, anyway."
+    show kylie a sad
+    "She glances up at me then, eyes shining with unshed tears."
+    kylie.say "But you were there for me anyway. Believed in me when it felt like no else did."
+    kylie.say "When not even I did."
+    "For a long time, she says nothing. Only studies her feet as if they were the most interesting thing in the world."
+    "But I wait. I know she's not done yet."
+    show kylie y whining
+    kylie.say "I... I don't know what to do now."
+    kylie.say "I'll keep going to therapy, like the judge said. Work on myself, try to figure out who I even am now."
+    show kylie y sad
+    "She meets my eyes finally."
+    kylie.say "But then there's us."
+    kylie.say "If there even is an us, that is."
+    kylie.say "I have no right to expect anything of you. To forget, forgive, or ever trust me again."
+    kylie.say "But you helped me. Forgave me, even. I don't know what that means."
+    kylie.say "So if there's even a sliver of a chance, I have to try."
+    "She hesitates, wringing her hands, eyes searching mine."
+    kylie.say "So I'm just going to ask..."
+    kylie.say "Is there a chance for us?"
+    
+    menu:
+        "Yes":
+            mike.say "Yes. I think there is."
+            show kylie a shy
+            mike.say "I'm not saying it's going to be easy, or pretend like we can go back to how it was."
+            mike.say "But maybe that's a good thing. A chance to start over and do it right this time."
+            show kylie y sadhappy
+            kylie.say "Oh thank you, [hero.name]!"
+            kylie.say "I won't let you down, I promise. I'll do whatever it takes."
+            kylie.say "I'll earn your trust back, you'll see. One step at a time."
+            show kylie y smile
+            "She beams at me through the tears, and I can't help but to smile back."
+            mike.say "You got a lot of work to do, but if anyone can do it, it's you."
+            show kylie a shy
+            kylie.say "I know I do. I know I still have a lot of issues to work out."
+            kylie.say "And I... I can't promise I won't falter at times. But I'll keep trying, I swear."
+            mike.say "I know."
+            "And I really do."
+        "No":
+            mike.say "I'm sorry, Kylie..."
+            show kylie y whining
+            "Her breath catches. She doesn't reply, only stares at me."
+            mike.say "I wish I could say yes. I really do."
+            mike.say "You've come so far, and I can see how hard you've been trying."
+            mike.say "But everything that happened... It's not something I can forget."
+            mike.say "I told you that I forgave you, and I really meant that."
+            mike.say "But I don't think this is a good idea. For either of us."
+            show kylie y sad
+            "She blinks fast, fighting back tears. When she speaks, her voice wavers."
+            kylie.say "I understand... I do. I just... I had to ask."
+            kylie.say "I guess I already knew. Just needed to hear it."
+            "It hurts me to say, but I know it's for the best. Our history is nothing to build a relationship on."
+            mike.say "I'm sorry. You deserve better than this. I just don't think I can."
+            show kylie y sadhappy
+            "She lets out a choked laugh, then gives me a sardonic smile."
+            kylie.say "Hah. I deserve a lot worse. But you're better than that. Always were."
+            show kylie a smile
+            "She straightens slightly, trying to hold herself together. Her brave smile doesn't quite reach her eyes."
+            kylie.say "Thank you. For being honest. For not just walking away when it mattered the most."
+            kylie.say "For everything."
+            show kylie a normal
+            kylie.say "Goodbye, [hero.name]. Take care of yourself, okay?"
+            "She gives one last look. Not pleading, not angry. Just quiet, bittersweet acceptance."
+            hide kylie with dissolve
+            "Then she turns around and walks away."
+            "I watch her go with a sense of finality, a strange weight settling over me."
+            "And as I do, I no longer feel so certain that I made the right choice."
+            call set_kylie_gone_alt from _call_kylie_alt_trial_aftermath_released
+    
+    hide kylie
+    show bg black with fade
+    return
+    
+#Alternative trial aftermath, Kylie gone
+label kylie_alt_trial_aftermath_gone:
+    if debug_kylie_mod:
+        "DEBUG: kylie_alt_trial_aftermath_gone, outcome: [kylie.flags.alt_trial_outcome], forgiven: kylie.flags.forgiven"
+    
+    "Another day, another crop of mail."
+    "I flip through today's harvest without paying much attention."
+    "Mostly ads, coupons for things I don't need, and so on. Stuff I mean to toss without even opening."
+    "But one of the letters makes me pause."
+    "No garish logos. No promises of deals I just can't miss."
+    "Just a plain envelope. No branding, address written by hand."
+    "And a name. Mine."
+    "I stare at it for a moment longer than I probably should, then toss the rest of the stack on the table for later."
+    "There's no return address. But I don't need one."
+    "I'm pretty sure I know who it's from."
+    play sound paper_ripping_1
+    "Eventually, I tear it open."
+    play sound paper
+    "And I start to read."
+
+    if kylie.flags.alt_trial_outcome == 3: #Released, but not forgiven
+        "The handwriting is neat and deliberate. I get the feeling this was not the first draft."
+        "I briefly wonder how many pages had to give their life before this one."
+        "'Dear [hero.name],'"
+        "'I've written that line so many times I've lost count. I could never get the rest of it quite right.'"
+        "'But I guess that's fair. Nothing about this was ever going to be easy.'"
+        "'You helped me when no one else would. You showed up, you listened, and you told the truth even when it hurt. I'll always be grateful for that.'"
+        "'I've been released. It's funny, but I don't feel very free.'"
+        "'It strikes me now that I never actually asked you to forgive me.'"
+        "'Maybe because I didn't expect you to. Maybe because I didn't think I deserved it.'"
+        "'Maybe because I was scared of the answer.'"
+        "'I still won't ask you for it. Not because I don't want it, because I do. Not because I'm not sorry, because I am.'"
+        "'I won't ask, because I don't think you're ready yet. And that's okay.'"
+        "'It's also why I've chosen to leave. To start over somewhere new, without the past hanging over either of us.'"
+        "'I hope this will help you move on, in some small way.'"
+        "'And maybe, some day, you'll be ready to forgive. I hope so. Not for me, but for you.'"
+        "'Be well, [hero.name]. You meant more to me than you'll ever know.'"
+        "'Kylie'"
+        "I read through the letter once more before lowering it slowly."
+        "For a long while I just sit there in silence, letting it sink in."
+        "She's gone. For better or worse. I have a hard time deciding."
+        "I carefully fold the letter back up."
+        "Wherever she is, I hope she finds the peace she seeks."
+        "Perhaps now I can as well."
+    elif kylie.flags.alt_trial_outcome == 2: #Light sentence
+        "The handwriting is neat and deliberate. I get the feeling this was not the first draft."
+        "I briefly wonder how many pages had to give their life before this one."
+        "'Dear [hero.name],'"
+        "'I've written that line so many times I've lost count. I could never get the rest of it quite right.'"
+        "'But I guess that's fair. Nothing about this was ever going to be easy.'"
+        "'You helped me when no one else would. You showed up, you listened, and you told the truth even when it hurt. I'll always be grateful for that.'"
+        "'They've moved me to a longer-term facility now. I imagined something very different. You know, padded walls, straitjackets, restraints...'"
+        "'It's not like that at all. It's actually not so bad. The people are kind. I've got time to sort things out.'"
+        "'It's hard, though. Some days are worse than others. But I haven't given up.'"
+        "'It strikes me now that I never actually asked you to forgive me.'"
+        "'Maybe because I didn't expect you to. Maybe because I didn't think I deserved it.'"
+        "'Maybe because I was scared of the answer.'"
+        "'I still won't ask you for it. Not because I don't want it, because I do. Not because I'm not sorry, because I am.'"
+        "'I won't ask, because I don't think you're ready yet. And that's okay.'"
+        "'You told me I needed help. I hope that knowing that I am getting it will give you some peace.'"
+        "'And maybe, some day, you'll be ready to forgive. I hope so. Not for me, but for you.'"
+        "'Be well, [hero.name].'"
+        "'Kylie'"
+        "I read through the letter once more before lowering it slowly."
+        "For a long while I just sit there in silence, letting it sink in."
+        "She's still out there, somewhere—working through the mess we both survived."
+        "I carefully fold the letter back up."
+        "I hope she will get through this and come out better for it."
+        "Maybe I will too."
+    elif kylie.flags.alt_trial_outcome == 1: #Medium sentence
+        "The handwriting is jagged and uneven, strokes pressed deep into the paper."
+        "'[hero.name],'"
+        "'They gave me the sentence. Said it was fair. Said I should be grateful it wasn't worse.'"
+        "'Grateful. That's a word I keep hearing lately. Like I'm supposed to thank them for locking me up.'"
+        "'I don't know what I expected. I guess I thought someone might've understood.'"
+        "'But they only wanted one version of the story. And you gave it to them.'"
+        "'I messed up. I know that. I'm not pretending I didn't. But this isn't justice. It's just abandonment.'"
+        "'And you just watched it all happen. Guess that was the easiest way to deal with it, huh?'"
+        "'Well, whatever. Now I'm in here, with a bunch of people that are trying to fix me.'"
+        "'And maybe you think I deserve that. Maybe that makes you sleep better.'"
+        "'But don't pretend like this was for my own good. You just didn't want to deal with me anymore. Fine.'"
+        "'I'll get through this. I've been through worse.'"
+        "'I hope you're happy, [hero.name].'"
+        "'Kylie'"
+        "I stare at the page for a long moment."
+        "Nothing she wrote surprises me. It still manages to hurt."
+        "Maybe she's right that I just didn't want to deal with her anymore."
+        "But really, after what she did, why should I have?"
+        "I fold the letter and leave it on the table."
+        "I'm not sure if I'll ever read it again. What would be the point?"
+    else:
+        "The handwriting is neat, even cheerful."
+        "Something about the little hearts over her i's and the little smiley face near the bottom of the envelope makes my stomach twist."
+        "'Dear [hero.name],'"
+        "'I know you didn't write or call before, but that's okay. I know you were just confused.'"
+        "'I've been doing well! They say I'm making great progress. Not that I need fixing or anything, but I smile and nod like I'm supposed to. It makes things easier for everyone.'"
+        "'They don't get us, you know? They never did. But I forgive them. I forgive you too, even after everything you said. You were just scared. I understand.'"
+        "'But we're going to be together again soon. I just know it. I can feel it. I dream about it every night, and every day I'm more sure than the last.'"
+        "'They won't keep me here for long. They'll see how much better I am now, how I'm saying all the right things. And then I'll come find you, and everything will be as it should.'"
+        "'We're stronger than all of this. Nothing can change what we have. It was all meant to be!'"
+        "'I'll wait for you. I'll always wait. Because love like ours never disappears.'"
+        "'Be patient, my love. I'll be home soon.'"
+        "'Forever yours, Kylie'"
+        "I lower the letter slowly."
+        "My hands feel cold."
+        "For a moment, I can almost hear her voice whispering the words in my ear."
+        "And I see the look on her face, the same one she had that night."
+        "Then I quickly crumble the letter in my hand, tossing the ball in the bin like it was a grenade ready to explode."
+        "And hope that whatever hole they've got her locked up in, they never let her out."
+        
+    scene bg black with dissolve
+    return
+
+#Alternative scene for initiating taming harem after Kylie path is completed
+label kylie_attack_ayesha_alt:
+    if debug_kylie_mod:
+        "DEBUG: kylie_attack_ayesha_alt"
+        
+    scene bg gym
+    "It might sound like I'm flattering myself here, but I'm pretty much religiously regular in attending the gym these days."
+    "And even then, there are some days that are better than others, when you feel like you were just in the zone the whole time."
+    "Today's certainly been one of those days for me, when I swear that I can already feel the physical benefits of my workout."
+    "I can also put my hand on my heart and swear that I'm not getting high off of being so close to Hanna either."
+    show ayesha b with dissolve
+    "But then, maybe it's more on account of Ayesha's presence than that of the boss's daughter..."
+    show ayesha b close at top_to_bottom
+    "Even when she's not coaching me one-on-one, the sight of my favourite Amazon always seems to spur me on."
+    "All that Ayesha needs to do is be glancing in my direction, and I feel like I could workout from dawn to dusk without stopping once!"
+    "And it's weird, because before I met her, I never thought that a woman that buff could catch my eye."
+    show ayesha b at bottom_to_top
+    "But just the sight of in that skin-tight latex and I can feel my..."
+    "Oops - I'm about to step into the shower, so I need to keep a lid on that!"
+    "Otherwise I'd be better off taking a cold shower instead..."
+    hide ayesha with dissolve
+    "So with all of that in mind, I walk towards the male locker-room."
+    "And the whole time I'm trying to think of something other than Ayesha's body."
+    scene samantha_showersex_bg with fade
+    "Soon I'm standing under the cascading water."
+    show chibi shower with dissolve
+    "The water is hot and soothing, the spray feels great against my slightly aching muscles."
+    "I appear to be all alone. For a moment, I can let the world just melt away."
+    "The peace does not last long however."
+    hide chibi shower with dissolve
+    "As I reach for my towel, I hear voices from the front area of the gym."
+    "At first, I can't make out the words. Too muffled and indistinct."
+    "I tune them out as I start drying off."
+    "But it doesn't take long for volume of the voices to rise. They are practically shouting now."
+    "Someone is definitely having a heated argument out there."
+    "And that's when I recognize the voices."
+    "It's Kylie and Ayesha! And they do not sound happy."
+    "I feel a pit form in my stomach. This can't be good."
+    "Still damp from the shower, I throw my clothes on as quickly as I can and rush towards the voices."
+    scene bg gym with fade
+    show kylie b vangry at left
+    show ayesha annoyed at right
+    "They are standing near the weight rack, squaring off like boxers just before the bell rings."
+    "Kylie is visibly shaking with fury, eyes locked on Ayesha."
+    "Ayesha stands with her arms loosely folded, deceptively calm but muscles coiled."
+    "Thankfully the gym is almost empty, and the few patrons around have apprently decided to make themselves scarce."
+    "Which of course does not prevent them from watching from a safe distance while trying hard to look busy with anything else."
+    kylie.say "You think you can just sneak in and take him from me?!"
+    "Her accusation comes out as a snarl, fingers flexing like claws."
+    ayesha.say "I'm not taking anything. He doesn't belong to you."
+    ayesha.say "Not my fault if you're not woman enough to keep a guy interested."
+    "Her tone is level, but with steel beneath it. A hint of danger."
+    "It seems Kylie is in no state to heed that warning."
+    "She steps forward, getting so close that their bodies nearly touch."
+    "To anyone else, it might look ridiculous."
+    "Ayesha towers over her. The size difference alone makes the standoff look almost comical."
+    "Like a chihuahua trying to pick a fight with a rottweiler."
+    "But I'm finding it difficult to see the funny side of it at the moment."
+    kylie.say "You stay away from him, you... you bitch!"
+    ayesha.say "Oh yeah? And what are you going to do about it?"
+    kylie.say "I'll... I'm gonna..."
+    show ayesha angry
+    ayesha.say "Go ahead! Just try it, little girl!"
+    "Ayesha is done playing. She's getting ready for a fight."
+    "It almost looks like Kylie is indeed going to 'try it'."
+    "Fortunately, before the situation truly explodes, I finally reach them."
+    mike.say "Kylie! Ayesha! What the hell is going on here?!"
+    
+    if min(ayesha.love, kylie.love) < 100:
+        if ayesha.love <= kylie.love:
+            mike.say "Ayesha, that's enough!"
+            show ayesha annoyed
+            "She turns her head slightly, eyes narrowing in disbelief."
+            mike.say "What are you even doing, picking a fight like this?!"
+            show ayesha angry
+            ayesha.say "Excuse me? She started this!"
+            mike.say "Maybe. But you're not helping by throwing fuel on the fire."
+            "For a second, she just stares at me. Then her arms uncross, and she takes a step back."
+            show ayesha annoyed
+            ayesha.say "Fine. If that's how it is."
+            "She gives Kylie one last glare, then turns and walks off without another word."
+            $ ayesha.love -= 50
+            hide ayesha with dissolve
+            "Kylie is still breathing hard, her fists clenched at her sides."
+            "But now that Ayesha is gone, the tension slowly drains from her frame."
+            show kylie b sadhappy
+            $ kylie.love += 10
+            kylie.say "You stood up for me!"
+            kylie.say "I thought... I thought you'd take her side."
+            mike.say "Do you have any idea how close you came to some serious trouble?"
+            mike.say "Ayesha is a professional wrestler, for goodness sake!"
+            mike.say "And honestly? I almost did take her side. I expected more from you than this."
+            "I shake my head in disappointment."
+            mike.say "After everything we've been through."
+            show kylie a sad
+            "She bites her lip and looks away."
+            kylie.say "I know. It's just... Sometimes I get so jealous."
+            kylie.say "I'm sorry. I've been trying, I swear. I'll do better."
+            "I sigh, running my hand over my face."
+            mike.say "We both knew this would be a process, not a quick fix."
+            mike.say "You still have a lot to work on."
+            show kylie b sadhappy
+            kylie.say "I will! I promise."
+            mike.say "You can start by apologizing to Ayesha. After the two of you have cooled down."
+            show kylie y whining
+            kylie.say "What? But I-"
+            "I silence her with a glare, making it clear it's not up for debate."
+            show kylie a annoyed
+            kylie.say "...Fine"
+        else:
+            mike.say "Kylie, stop it!"
+            "She whirls toward me, startled. Her anger flares up, then flickers out as her expression shifts to uncertainty."
+            show ayesha annoyed
+            show kylie a annoyed
+            mike.say "What are you doing? You can't just come in here and start threatening people."
+            kylie.say "She was all over you! I was just-"
+            mike.say "No. You were doing it again. And you know that's exactly what we've been working on."
+            mike.say "You can't just throw all that progress away the second you feel jealous."
+            show kylie a sad
+            "Her mouth opens like she wants to argue, then shuts again."
+            show kylie a sad
+            kylie.say "I just... I thought you'd understand."
+            "Kylie looks like she's been slapped. Her breath catches."
+            "She takes a step back. The fire is gone from her eyes now."
+            mike.say "You've come too far for this, Kylie. I know how hard you've worked."
+            mike.say "But this isn't okay."
+            "She swallows hard, blinking fast."
+            kylie.say "I thought I was doing better..."
+            mike.say "You are. But you still got work to do."
+            mike.say "You'll just have to keep at it. Make sure things like this doesn't happen again."
+            "She nods slowly, not trusting her voice. Then turns and walks off, shoulders slumped."
+            $ kylie.love -= 25
+            hide kylie with dissolve
+            "Only after she's gone does Ayesha exhale and glance back at me."
+            $ ayesha.love += 10
+            show ayesha normal
+            ayesha.say "Thanks. I wasn't sure how that was going to end."
+            mike.say "Me neither. But I couldn't let her go off like that."
+            ayesha.say "That girl is nuttier than a bag of trail mix."
+            ayesha.say "You okay?"
+            mike.say "Yeah. Just hoping that she will be too."
+            "She nods, her expression softening."
+            ayesha.say "So... she's not well. Explains a lot, I guess. Still got a long way to go, huh?"
+            mike.say "Yeah. And some days are harder than others."
+    else:
+        mike.say "Enough! Both of you"
+        "They both freeze and turn toward me at the sound of my voice."
+        show kylie a stuned
+        show ayesha surprised
+        mike.say "Kylie, what the hell were you thinking? You've been doing so well. And now you're screaming at people in public?"
+        kylie.say "She was all over you! I was just-"
+        mike.say "And that gives you the right to start a screaming match in a gym?"
+        show kylie a sad
+        kylie.say "I... I just panicked. I didn't want to lose you again."
+        "I then turn to Ayesha, who has been watching silently."
+        mike.say "And you, Ayesha, picking a fight like that?"
+        show ayesha annoyed
+        ayesha.say "I didn't do anything wrong! I was just minding my business until she decided to come at me."
+        mike.say "And you couldn't walk away? You had to escalte it?"
+        show ayesha angry
+        ayesha.say "I wasn't going to let her intimidate me!"
+        mike.say "And then what, huh? You were going to beat her up? Teach her a lesson?"
+        show ayesha annoyed
+        ayesha.say "No! I was... I'd just-"
+        "She stammers out an excuse, but I just I roll my eyes."
+        mike.say "You sure? Because it sure looked like it to me."
+        "They both fall silent. Kylie is biting her lip again. Ayesha's jaw tightens, but she looks away."
+        "I rub my temple, trying to calm down enough to sort this out."
+        "With the initial danger dealt with, I start going over events in my head when something occurs to me."
+        mike.say "Wait a minute..."
+        mike.say "Are you two fighting over me?"
+        show kylie b normal
+        show kylie at startle
+        kylie.say "YES!"
+        show ayesha normal
+        show ayesha at startle
+        ayesha.say "NO!"
+        ayesha.say "Well, kind of...I guess..."
+        mike.say "The two of you do know that they just made polygamy legal in this country, don't you?"
+        show kylie normal
+        kylie.say "Well...yeah..."
+        ayesha.say "What's that got to do with it?"
+        mike.say "You can always share me - learn to get along together."
+        "As if sensing a chance to gain the upper hand, Kylie all but leaps on my suggestion."
+        show kylie happy
+        kylie.say "I can do that, [hero.name], you'll see!"
+        ayesha.say "What...now you just wait a damn minute!"
+        mike.say "So that's decided then?"
+        show kylie normal
+        mike.say "No more crazy from you, Kylie."
+        mike.say "And no more violence from you, Ayesha."
+        mike.say "From now on, we're one happy threesome!"
+        mike.say "Because caring is sharing - say it!"
+        show kylie happy
+        "Kylie smiles at this, eagerly nodding and clapping her hands."
+        kylie.say "Sure thing, [hero.name] - caring is sharing!"
+        "Ayesha shakes her head in confusion, as if she's not sure exactly what just went down."
+        ayesha.say "Uh...sharing is caring...I guess..."
+        "But all the same, I note that she doesn't come out and shoot the idea down either..."
+        $ Harem.join_by_name("taming", "ayesha", "kylie")
+    
+    hide ayesha
+    hide kylie
+    show bg black with fade
+    return

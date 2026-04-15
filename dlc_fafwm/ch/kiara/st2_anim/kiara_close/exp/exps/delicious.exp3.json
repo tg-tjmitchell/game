@@ -1,0 +1,17 @@
+{
+	"Type": "Live2D Expression",
+	"FadeInTime": 0.001,
+	"FadeOutTime": 0.001,
+	"Parameters": [
+		{
+			"Id": "Param51",
+			"Value": 1,
+			"Blend": "Add"
+		},
+		{
+			"Id": "Param93",
+			"Value": 1,
+			"Blend": "Add"
+		}
+	]
+}

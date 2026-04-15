@@ -1,0 +1,36 @@
+{
+	"Version": 3,
+	"FileReferences": {
+		"Moc": "minami.moc3",
+		"Textures": [
+			"minami.2048/texture_00.webp",
+			"minami.2048/texture_01.webp",
+			"minami.2048/texture_02.webp",
+			"minami.2048/texture_03.webp",
+			"minami.2048/texture_04.webp",
+			"minami.2048/texture_05.webp",
+			"minami.2048/texture_06.webp",
+			"minami.2048/texture_07.webp",
+			"minami.2048/texture_08.webp",
+			"minami.2048/texture_09.webp",
+			"minami.2048/texture_10.webp",
+			"minami.2048/texture_11.webp",
+			"minami.2048/texture_12.webp"
+		],
+		"Physics": "minami.physics3.json",
+		"DisplayInfo": "minami.cdi3.json"
+	},
+	"Groups": [
+		{
+			"Target": "Parameter",
+			"Name": "LipSync",
+			"Ids": []
+		},
+		{
+			"Target": "Parameter",
+			"Name": "EyeBlink",
+			"Ids": []
+		}
+	],
+	"HitAreas": []
+}

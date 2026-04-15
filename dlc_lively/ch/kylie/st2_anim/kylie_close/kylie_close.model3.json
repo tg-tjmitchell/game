@@ -1,0 +1,41 @@
+{
+	"Version": 3,
+	"FileReferences": {
+		"Moc": "kylie_close.moc3",
+		"Textures": [
+			"kylie_close.2048/texture_00.webp",
+			"kylie_close.2048/texture_01.webp",
+			"kylie_close.2048/texture_02.webp",
+			"kylie_close.2048/texture_03.webp",
+			"kylie_close.2048/texture_04.webp",
+			"kylie_close.2048/texture_05.webp",
+			"kylie_close.2048/texture_06.webp",
+			"kylie_close.2048/texture_07.webp",
+			"kylie_close.2048/texture_08.webp",
+			"kylie_close.2048/texture_09.webp",
+			"kylie_close.2048/texture_10.webp",
+			"kylie_close.2048/texture_11.webp",
+			"kylie_close.2048/texture_12.webp",
+			"kylie_close.2048/texture_13.webp",
+			"kylie_close.2048/texture_14.webp",
+			"kylie_close.2048/texture_15.webp",
+			"kylie_close.2048/texture_16.webp",
+			"kylie_close.2048/texture_17.webp"
+		],
+		"Physics": "kylie_close.physics3.json",
+		"DisplayInfo": "kylie_close.cdi3.json"
+	},
+	"Groups": [
+		{
+			"Target": "Parameter",
+			"Name": "EyeBlink",
+			"Ids": []
+		},
+		{
+			"Target": "Parameter",
+			"Name": "LipSync",
+			"Ids": []
+		}
+	],
+	"HitAreas": []
+}

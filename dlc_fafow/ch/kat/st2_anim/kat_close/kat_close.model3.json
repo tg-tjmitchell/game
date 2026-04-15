@@ -1,0 +1,28 @@
+{
+	"Version": 3,
+	"FileReferences": {
+		"Moc": "kat_close.moc3",
+		"Textures": [
+			"kat_close.2048/texture_00.webp",
+			"kat_close.2048/texture_01.webp",
+			"kat_close.2048/texture_02.webp",
+			"kat_close.2048/texture_03.webp",
+			"kat_close.2048/texture_04.webp"
+		],
+		"Physics": "kat_close.physics3.json",
+		"DisplayInfo": "kat_close.cdi3.json"
+	},
+	"Groups": [
+		{
+			"Target": "Parameter",
+			"Name": "LipSync",
+			"Ids": []
+		},
+		{
+			"Target": "Parameter",
+			"Name": "EyeBlink",
+			"Ids": []
+		}
+	],
+	"HitAreas": []
+}

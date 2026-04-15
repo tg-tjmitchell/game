@@ -1,0 +1,27 @@
+{
+	"Version": 3,
+	"FileReferences": {
+		"Moc": "aletta_close.moc3",
+		"Textures": [
+			"aletta_close.2048/texture_00.webp",
+			"aletta_close.2048/texture_01.webp",
+			"aletta_close.2048/texture_02.webp",
+			"aletta_close.2048/texture_03.webp",
+			"aletta_close.2048/texture_04.webp"
+		],
+		"DisplayInfo": "aletta_close.cdi3.json"
+	},
+	"Groups": [
+		{
+			"Target": "Parameter",
+			"Name": "EyeBlink",
+			"Ids": []
+		},
+		{
+			"Target": "Parameter",
+			"Name": "LipSync",
+			"Ids": []
+		}
+	],
+	"HitAreas": []
+}

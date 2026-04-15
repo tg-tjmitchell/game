@@ -1,0 +1,35 @@
+{
+	"Version": 3,
+	"FileReferences": {
+		"Moc": "audrey_close.moc3",
+		"Textures": [
+			"audrey_close.2048/texture_00.webp",
+			"audrey_close.2048/texture_01.webp",
+			"audrey_close.2048/texture_02.webp",
+			"audrey_close.2048/texture_03.webp",
+			"audrey_close.2048/texture_04.webp",
+			"audrey_close.2048/texture_05.webp",
+			"audrey_close.2048/texture_06.webp",
+			"audrey_close.2048/texture_07.webp",
+			"audrey_close.2048/texture_08.webp",
+			"audrey_close.2048/texture_09.webp",
+			"audrey_close.2048/texture_10.webp",
+			"audrey_close.2048/texture_11.webp"
+		],
+		"Physics": "audrey_close.physics3.json",
+		"DisplayInfo": "audrey_close.cdi3.json"
+	},
+	"Groups": [
+		{
+			"Target": "Parameter",
+			"Name": "LipSync",
+			"Ids": []
+		},
+		{
+			"Target": "Parameter",
+			"Name": "EyeBlink",
+			"Ids": []
+		}
+	],
+	"HitAreas": []
+}

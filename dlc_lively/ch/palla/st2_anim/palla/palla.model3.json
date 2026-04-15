@@ -1,0 +1,34 @@
+{
+	"Version": 3,
+	"FileReferences": {
+		"Moc": "palla.moc3",
+		"Textures": [
+			"palla.2048/texture_00.webp",
+			"palla.2048/texture_01.webp",
+			"palla.2048/texture_02.webp",
+			"palla.2048/texture_03.webp",
+			"palla.2048/texture_04.webp",
+			"palla.2048/texture_05.webp",
+			"palla.2048/texture_06.webp",
+			"palla.2048/texture_07.webp",
+			"palla.2048/texture_08.webp"
+		],
+		"Physics": "palla.physics3.json",
+		"DisplayInfo": "palla.cdi3.json"
+	},
+	"Groups": [
+		{
+			"Target": "Parameter",
+			"Name": "LipSync",
+			"Ids": []
+		},
+		{
+			"Target": "Parameter",
+			"Name": "EyeBlink",
+			"Ids": [
+				"ParamEyeLOpen",
+				"ParamEyeROpen"
+			]
+		}
+	]
+}

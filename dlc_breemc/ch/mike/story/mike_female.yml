@@ -1,0 +1,434 @@
+name: Mike
+display_name: "[mike.name]"
+wiki_link: "https://wiki.andrealphusgames.com/wiki/Mike"
+short: "{image=notify mike} · [mike.name]"
+description: "[mike.name] is one of my roommates. He seems kind of distracted all the time, I wonder what's going on in his head."
+participants:
+  - mike
+condition: hero.is_female
+outcomes:
+  gone:
+    description: "[mike.name] has moved out."
+    conditions:
+      - mike.is_gone_forever
+    icon: fail
+
+steps:
+  love10:
+    name: "Get to know [mike.name] better."
+    condition: hero.is_female
+    percentage:
+      value: mike.love.val
+      scale: 10
+    outcome:
+      hide: True
+      condition: mike.love >= 10
+
+  mike_female_event_01:
+    name: "Join [mike.name] in the livingroom."
+    related_event: mike_female_event_01
+    condition: mike.love >= 10
+    outcome:
+      condition: '"mike_female_event_01" in DONE'
+
+  love20:
+    name: "Get to know [mike.name] better."
+    condition: '"mike_female_event_01" in DONE'
+    percentage:
+      value: mike.love.val
+      scale: 20
+    outcome:
+      hide: True
+      condition: mike.love >= 20
+
+  mike_female_event_02:
+    name: "Read in your bedroom on the afternoon while [mike.name] is in the kitchen."
+    related_event: mike_female_event_02
+    conditions:
+      - mike.love >= 20
+      - '"mike_female_event_01" in DONE'
+    outcome:
+      condition: '"mike_female_event_02" in DONE'
+
+  love30:
+    name: "Get to know [mike.name] better."
+    condition: '"mike_female_event_02" in DONE'
+    percentage:
+      value: mike.love.val
+      scale: 30
+    outcome:
+      hide: True
+      condition: mike.love >= 30
+
+  mike_female_event_03a:
+    name: Go to the pub to meet Samantha.
+    related_event: mike_female_event_03a
+    conditions:
+      - mike.love >= 30
+      - '"mike_female_event_02" in DONE'
+    outcome:
+      condition: '"mike_female_event_03a" in DONE'
+
+  mike_female_event_03b:
+    name: "Discuss with [mike.name] during breakfast."
+    related_event: mike_female_event_03b
+    conditions:
+      - '"mike_female_event_03a" in DONE'
+    outcome:
+      condition: '"mike_female_event_03b" in DONE'
+
+  love40:
+    name: "Get to know [mike.name] better."
+    condition: '"mike_female_event_03b" in DONE'
+    percentage:
+      value: mike.love.val
+      scale: 40
+    outcome:
+      hide: True
+      condition: mike.love >= 40
+
+  mike_female_event_04:
+    name: "Watch tv with [mike.name]."
+    related_event: mike_female_event_04
+    conditions:
+      - mike.love >= 40
+      - '"mike_female_event_03b" in DONE'
+    outcome:
+      condition: '"mike_female_event_04" in DONE'
+
+  love50:
+    name: "Get to know [mike.name] better."
+    condition: '"mike_female_event_04" in DONE'
+    percentage:
+      value: mike.love.val
+      scale: 50
+    outcome:
+      hide: True
+      condition: mike.love >= 50
+      next:
+        - mike_female_event_05a
+        - mike_female_event_05b
+        - mike_female_event_05c
+        - mike_wait_completion
+
+  mike_female_event_05a:
+    name: Relax by going to the movie theater during week-end.
+    related_event: mike_female_event_05a
+    conditions:
+      - mike.love >= 50
+      - '"mike_female_event_04" in DONE'
+    outcome:
+      condition: '"mike_female_event_05a" in DONE'
+      next:
+        - mike_wait_completion
+
+  mike_female_event_05b:
+    name: Enjoy some quiet moment at home.
+    related_event: mike_female_event_05b
+    conditions:
+      - mike.love >= 50
+      - '"mike_female_event_04" in DONE'
+    outcome:
+      condition: '"mike_female_event_05b" in DONE'
+      next:
+        - mike_wait_completion
+
+  mike_female_event_05c:
+    name: Relax by going to the pub one evening.
+    related_event: mike_female_event_05c
+    conditions:
+      - mike.love >= 50
+      - '"mike_female_event_04" in DONE'
+    outcome:
+      condition: '"mike_female_event_05c" in DONE'
+      next:
+        - mike_wait_completion
+
+  mike_wait_completion:
+    name: Complete the three previous steps.
+    conditions:
+      - mike.love >= 50
+      - '"mike_female_event_04" in DONE'
+    outcome:
+      hide: True
+      conditions:
+        - '"mike_female_event_05a" in DONE'
+        - '"mike_female_event_05b" in DONE'
+        - '"mike_female_event_05c" in DONE'
+
+  mike_female_event_05d:
+    name: "Time to have a serious talk with [mike.name]."
+    related_event: mike_female_event_05d
+    conditions:
+      - '"mike_female_event_05a" in DONE'
+      - '"mike_female_event_05b" in DONE'
+      - '"mike_female_event_05c" in DONE'
+    outcome:
+      condition: '"mike_female_event_05d" in DONE'
+
+  love60:
+    name: "Get to know [mike.name] better."
+    condition: '"mike_female_event_05d" in DONE'
+    percentage:
+      value: mike.love.val
+      scale: 60
+    outcome:
+      hide: True
+      condition: mike.love >= 60
+
+  mike_female_event_06:
+    name: "Be hungry enough to eat a sandwich at the park while [mike.name] is around."
+    related_event: mike_female_event_06
+    condition:
+      - mike.love >= 60
+      - '"mike_female_event_05d" in DONE'
+    outcome:
+      condition: '"mike_female_event_06" in DONE'
+
+  love80:
+    name: "Get to know [mike.name] better."
+    condition: '"mike_female_event_06" in DONE'
+    percentage:
+      value: mike.love.val
+      scale: 80
+    outcome:
+      hide: True
+      condition: mike.love >= 80
+
+  mike_female_event_07:
+    name: Go to your morning classes at the university.
+    related_event: mike_female_event_07
+    conditions:
+      - mike.love >= 80
+      - '"mike_female_event_06" in DONE'
+    outcome:
+      condition: '"mike_female_event_07" in DONE'
+
+  love100:
+    name: "Get to know [mike.name] better."
+    condition: '"mike_female_event_07" in DONE'
+    percentage:
+      value: mike.love.val
+      scale: 100
+    outcome:
+      hide: True
+      next:
+        - mike_female_event_08
+        - mike_female_wedding_invite
+      condition: mike.love >= 100
+
+  mike_female_event_08:
+    name: "Ask [mike.name] to go on a date while he's in the kitchen in the morning."
+    related_event: mike_female_event_08
+    conditions:
+      - '"mike_female_event_07" in DONE'
+      - mike.love >= 100
+    outcome:
+      condition: '"mike_female_event_08" in DONE'
+
+  love120:
+    name: "Get to know [mike.name] better."
+    condition: '"mike_female_event_08" in DONE'
+    percentage:
+      value: mike.love.val
+      scale: 120
+    outcome:
+      hide: True
+      condition: mike.love >= 120
+
+  mike_female_event_09:
+    name: "Take [mike.name] on a date at the mall."
+    related_event: mike_female_event_09
+    conditions:
+      - '"mike_female_event_08" in DONE'
+      - mike.love >= 120
+    outcome:
+      condition: '"mike_female_event_09" in DONE'
+
+  love140:
+    name: "Get to know [mike.name] better."
+    condition: '"mike_female_event_09" in DONE'
+    percentage:
+      value: mike.love.val
+      scale: 140
+    outcome:
+      hide: True
+      condition: mike.love >= 140
+
+  mike_female_event_10:
+    name: "Go to the pub when [mike.name] is present."
+    related_event: mike_female_event_10
+    conditions:
+      - '"mike_female_event_09" in DONE'
+      - mike.love >= 140
+    outcome:
+      condition: '"mike_female_event_10" in DONE'
+
+  love160:
+    name: "Get to know [mike.name] better."
+    condition: '"mike_female_event_10" in DONE'
+    percentage:
+      value: mike.love.val
+      scale: 160
+    outcome:
+      hide: True
+      next:
+        - mike_female_event_11a
+        - mike_female_event_11b_wait
+      condition: mike.love >= 160
+
+  mike_female_event_11a:
+    name: "Play Zbox with [mike.name]."
+    related_event: mike_female_event_11a
+    conditions:
+      - '"mike_female_event_10" in DONE'
+      - mike.love >= 160
+    outcome:
+      condition: '"mike_female_event_11a" in DONE'
+
+  love180:
+    name: "Get to know [mike.name] better."
+    condition: '"mike_female_event_11a" in DONE'
+    percentage:
+      value: mike.love.val
+      scale: 180
+    outcome:
+      hide: True
+      next:
+        - mike_female_event_12a
+        - mike_female_event_12b_wait
+      condition: mike.love >= 180
+
+  mike_female_event_12a:
+    name: "Meet [mike.name] when he's at the mall."
+    related_event: mike_female_event_12a
+    conditions:
+      - '"mike_female_event_11a" in DONE'
+      - mike.love >= 180
+    outcome:
+      condition: '"mike_female_event_12a" in DONE'
+      next: mike_female_event_13a_wait
+
+  mike_female_event_13a_wait:
+    icon: stalled
+    name: "That's all of [mike.name]'s story for now."
+    outcome:
+      condition: False
+
+  mike_female_event_11b_wait:
+    icon: stalled
+    name: "That's all of [mike.name]'s story for now."
+    outcome:
+      condition: False
+
+  mike_female_wedding_invite:
+    name: "Talk to [mike.name]."
+    related_event: mike_female_wedding_invite
+    condition: mike.love >= 100
+    outcomes:
+      agreed:
+        description: "I will go to the wedding with [mike.name]."
+        conditions:
+          - '"mike_female_wedding_invite" in DONE'
+          - mike.flags.acceptweddinginvite
+      failed:
+        description: "I refused to go to the wedding with [mike.name]."
+        icon: fail
+        conditions:
+            - '"mike_female_wedding_invite" in DONE'
+            - not mike.flags.acceptweddinginvite
+        next: None
+
+  mike_female_wedding_invite_wait:
+    icon: stalled
+    name: "That's all of wedding with [mike.name]'s story for now"
+    outcome:
+      condition: False
+
+  mike_livingroom_bj:
+    name: "Give [mike.name] a blowjob while watching TV."
+    related_event: mike_female_livingroom_bj
+    condition: mike.love >= 100
+    optional: True
+    outcome:
+      condition: '"mike_female_livingroom_bj" in DONE'
+      next: None
+
+  mike_shower_bj:
+    name: "Give [mike.name] a blowjob in the shower."
+    related_event: mike_female_shower_bj
+    condition: mike.love >= 100
+    optional: True
+    outcome:
+      condition: '"mike_female_shower_bj" in DONE'
+      next: None
+
+  mike_fuck_bathroom:
+    name: "Fuck [mike.name] in the shower."
+    condition: mike.love >= 150
+    optional: True
+    outcome:
+      condition: mike.flags.showersex
+      next: None
+
+  peek_mike_masturbating:
+    name: "Peek [mike.name] while he masturbates in the livingroom"
+    related_event: mike_livingroom_masturbation
+    optional: True
+    condition: hero.is_female
+    outcome:
+      condition: '"mike_livingroom_masturbation" in DONE'
+      next: None
+
+  mike_promotion:
+    name: "[mike.name] have good news to tell me at home"
+    related_event: mike_female_job_event_01
+    conditions:
+      - hero.is_female
+      - game.days_played >= 60
+    outcome:
+      condition: '"mike_female_job_event_01" in DONE'
+      next: None
+
+  date:
+    name: "Go on a date with [mike.name]."
+    condition: hero.is_female
+    outcome:
+      condition: mike.flags.dates >= 1
+      next: birthday_date
+
+  birthday_date:
+    name: "Take [mike.name] out on a night date for her birthday"
+    condition: mike.flags.dates >= 1
+    outcome:
+      condition: '"mike_birthday_date_female" in DONE'
+      next: None
+
+  sex:
+    name: "Have sex with [mike.name]."
+    condition: hero.is_female
+    outcome:
+      condition: mike.sexperience >= 1
+      next: None
+
+  love:
+    name: "Get [mike.name] to fall in love with me."
+    condition: hero.is_female
+    percentage:
+      value: mike.love.val
+      scale: 200
+    outcome:
+      condition: mike.love.val == 200
+      next: None
+
+  engaged:
+    name: "Propose to [mike.name]."
+    outcome:
+      condition: mike.flags.engagedmc
+
+#  slave:
+#    name: "Make [mike.name] my sex slave."
+#    optional: True
+#    condition: hero.is_female
+#    outcome:
+#      condition: mike.is_sex_slave

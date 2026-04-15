@@ -1,0 +1,29 @@
+{
+	"Version": 3,
+	"FileReferences": {
+		"Moc": "shiori.moc3",
+		"Textures": [
+			"shiori.2048/texture_00.webp",
+			"shiori.2048/texture_01.webp",
+			"shiori.2048/texture_02.webp",
+			"shiori.2048/texture_03.webp",
+			"shiori.2048/texture_04.webp",
+			"shiori.2048/texture_05.webp",
+			"shiori.2048/texture_06.webp"
+		],
+		"DisplayInfo": "shiori.cdi3.json"
+	},
+	"Groups": [
+		{
+			"Target": "Parameter",
+			"Name": "EyeBlink",
+			"Ids": []
+		},
+		{
+			"Target": "Parameter",
+			"Name": "LipSync",
+			"Ids": []
+		}
+	],
+	"HitAreas": []
+}

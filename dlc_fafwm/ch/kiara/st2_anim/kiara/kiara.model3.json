@@ -1,0 +1,41 @@
+{
+	"Version": 3,
+	"FileReferences": {
+		"Moc": "kiara.moc3",
+		"Textures": [
+			"kiara.2048/texture_00.webp",
+			"kiara.2048/texture_01.webp",
+			"kiara.2048/texture_02.webp",
+			"kiara.2048/texture_03.webp",
+			"kiara.2048/texture_04.webp",
+			"kiara.2048/texture_05.webp",
+			"kiara.2048/texture_06.webp",
+			"kiara.2048/texture_07.webp",
+			"kiara.2048/texture_08.webp",
+			"kiara.2048/texture_09.webp",
+			"kiara.2048/texture_10.webp",
+			"kiara.2048/texture_11.webp",
+			"kiara.2048/texture_12.webp",
+			"kiara.2048/texture_13.webp",
+			"kiara.2048/texture_14.webp",
+			"kiara.2048/texture_15.webp",
+			"kiara.2048/texture_16.webp",
+			"kiara.2048/texture_17.webp"
+		],
+		"Physics": "kiara.physics3.json",
+		"DisplayInfo": "kiara.cdi3.json"
+	},
+	"Groups": [
+		{
+			"Target": "Parameter",
+			"Name": "LipSync",
+			"Ids": []
+		},
+		{
+			"Target": "Parameter",
+			"Name": "EyeBlink",
+			"Ids": []
+		}
+	],
+	"HitAreas": []
+}

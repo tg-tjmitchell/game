@@ -1,0 +1,45 @@
+{
+	"Version": 3,
+	"FileReferences": {
+		"Moc": "sasha_close.moc3",
+		"Textures": [
+			"sasha_close.2048/texture_00.webp",
+			"sasha_close.2048/texture_01.webp",
+			"sasha_close.2048/texture_02.webp",
+			"sasha_close.2048/texture_03.webp",
+			"sasha_close.2048/texture_04.webp",
+			"sasha_close.2048/texture_05.webp",
+			"sasha_close.2048/texture_06.webp",
+			"sasha_close.2048/texture_07.webp",
+			"sasha_close.2048/texture_08.webp",
+			"sasha_close.2048/texture_09.webp",
+			"sasha_close.2048/texture_10.webp",
+			"sasha_close.2048/texture_11.webp",
+			"sasha_close.2048/texture_12.webp",
+			"sasha_close.2048/texture_13.webp",
+			"sasha_close.2048/texture_14.webp",
+			"sasha_close.2048/texture_15.webp",
+			"sasha_close.2048/texture_16.webp",
+			"sasha_close.2048/texture_17.webp",
+			"sasha_close.2048/texture_18.webp",
+			"sasha_close.2048/texture_19.webp"
+		],
+		"Physics": "sasha_close.physics3.json",
+		"DisplayInfo": "sasha_close.cdi3.json"
+	},
+	"Groups": [
+		{
+			"Target": "Parameter",
+			"Name": "EyeBlink",
+			"Ids": [
+				"ParamEyeLOpen"
+			]
+		},
+		{
+			"Target": "Parameter",
+			"Name": "LipSync",
+			"Ids": []
+		}
+	],
+	"HitAreas": []
+}

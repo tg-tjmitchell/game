@@ -1,0 +1,189 @@
+---
+name: Violaine
+class: Girl
+age: 22
+status: friend
+gender: female
+flags:
+  hidden: True
+  nokiss: True
+  nodate: True
+  nosex: True
+  slapassmod: -15
+attributes:
+  love:
+    min: 0
+    max: 20
+    default: 0
+  sub:
+    min: 0
+    max: 10
+    default: 0
+  lesbian:
+    min: 0
+    max: 20
+    default: 10
+  sexperience:
+    min: 0
+    max: null
+    default: 0
+piercings:
+  ears:
+    outfits:
+      - date
+    pierced: true
+  navel:
+    outfits:
+      - naked
+      - swimsuit
+      - sexyswimsuit
+      - underwear
+      - sport
+  clit:
+    outfits:
+      - naked
+  nipples:
+    outfits:
+      - naked
+  tongue:
+    expressions:
+      - happy
+  lips:
+    expressions:
+      - happy
+      - angry
+      - blush
+      - normal
+      - sad
+  nose: { }
+birthday:
+  - fall
+  - 18
+traits:
+  - rebel
+  - trashy
+  - music
+  - not_princess
+  - not_family
+  - dominant
+  - workaholic
+  - outdoorsy
+  - not_geek
+  - not_playful
+  - not_pacifist
+  - fertile
+desire_factors:
+  - shooting
+  - shooting
+  - charm
+  - knowledge
+  - fitness
+  - playful
+  - not_home
+  - not_park
+  - career
+  - restaurant
+  - forest
+  - not_waterpark
+  - not_sweets
+schedule:
+  default:
+    '12345':
+      '2':
+        - room: pub
+          activity: drink
+          clothes: casual
+      '9':
+        - room: None
+          activity: sleep
+          clothes: naked
+      '11':
+        - room: electronic
+          activity: work
+          clothes: work
+      '13':
+        - room: coffeeshop
+          activity: eat
+          clothes: work
+      '18':
+        - room: electronic
+          activity: work
+          clothes: work
+      '20':
+        - room: pub
+          activity: drink
+          clothes: casual
+      '21':
+        - room: alley
+          activity: stuff
+          clothes: casual
+      '24':
+        - room: nightclub
+          activity: dance
+          clothes: date
+    '6':
+      '1':
+        - room: pub
+          activity: drink
+          clothes: casual
+      '8':
+        - room: none
+          activity: sleep
+          clothes: naked
+      '10':
+        - room: bookstore
+          activity: read
+          clothes: casual
+      '11':
+        - room: clothesshop
+          activity: shopping
+          clothes: casual
+      '13':
+        - room: pub
+          activity: eat
+          clothes: casual
+      '18':
+        - room: electronic
+          activity: work
+          clothes: work
+      '20':
+        - room: cinema
+          activity: movie
+          clothes: casual
+      '21':
+        - room: sexshop
+          activity: shopping
+          clothes: casual
+      '23':
+        - room: nightclub
+          activity: drink
+          clothes: date
+    '7':
+      '4':
+        - room: pub
+          activity: drink
+          clothes: casual
+      '15':
+        - room: none
+          activity: sleep
+          clothes: naked
+      '16':
+        - room: bakery
+          activity: eat
+          clothes: casual
+      '18':
+        - room: bookstore
+          activity: read
+          clothes: casual
+      '20':
+        - room: cemetry
+          activity: dance
+          clothes: casual
+      '22':
+        - room: cinema
+          activity: movie
+          clothes: casual
+      '23':
+        - room: alley
+          activity: stuff
+          clothes: casual

@@ -1,0 +1,999 @@
+{
+	"Version": 3,
+	"Parameters": [
+		{
+			"Id": "Param65",
+			"GroupId": "",
+			"Name": "aHOODIE"
+		},
+		{
+			"Id": "Param63",
+			"GroupId": "",
+			"Name": "eYANDERE2blood"
+		},
+		{
+			"Id": "Param64",
+			"GroupId": "",
+			"Name": "eYANDERE1blood"
+		},
+		{
+			"Id": "Param62",
+			"GroupId": "",
+			"Name": "aBLOODcut"
+		},
+		{
+			"Id": "Param66",
+			"GroupId": "",
+			"Name": "eNORMAL"
+		},
+		{
+			"Id": "Param67",
+			"GroupId": "",
+			"Name": "mNORMAL"
+		},
+		{
+			"Id": "Param",
+			"GroupId": "ParamGroup",
+			"Name": "Body 1"
+		},
+		{
+			"Id": "Param2",
+			"GroupId": "ParamGroup",
+			"Name": "Body 2"
+		},
+		{
+			"Id": "Param3",
+			"GroupId": "ParamGroup",
+			"Name": "Body 3"
+		},
+		{
+			"Id": "ParamBreath",
+			"GroupId": "ParamGroup",
+			"Name": "Breath"
+		},
+		{
+			"Id": "Param18",
+			"GroupId": "ParamGroup",
+			"Name": "PREGNANT"
+		},
+		{
+			"Id": "Param19",
+			"GroupId": "ParamGroup",
+			"Name": "HAIRCUT SWAP"
+		},
+		{
+			"Id": "Param52",
+			"GroupId": "ParamGroup",
+			"Name": "topless"
+		},
+		{
+			"Id": "Param53",
+			"GroupId": "ParamGroup",
+			"Name": "botomless"
+		},
+		{
+			"Id": "Param54",
+			"GroupId": "ParamGroup",
+			"Name": "x1"
+		},
+		{
+			"Id": "Param55",
+			"GroupId": "ParamGroup",
+			"Name": "x2"
+		},
+		{
+			"Id": "Param17",
+			"GroupId": "ParamGroup2",
+			"Name": "oSLUT"
+		},
+		{
+			"Id": "Param4",
+			"GroupId": "ParamGroup2",
+			"Name": "oHOODIE"
+		},
+		{
+			"Id": "Param5",
+			"GroupId": "ParamGroup2",
+			"Name": "oJAIL"
+		},
+		{
+			"Id": "Param6",
+			"GroupId": "ParamGroup2",
+			"Name": "oSLUTTY"
+		},
+		{
+			"Id": "Param7",
+			"GroupId": "ParamGroup2",
+			"Name": "oWEDDING"
+		},
+		{
+			"Id": "Param8",
+			"GroupId": "ParamGroup2",
+			"Name": "oCOSPLAY"
+		},
+		{
+			"Id": "Param9",
+			"GroupId": "ParamGroup2",
+			"Name": "oSEXY"
+		},
+		{
+			"Id": "Param10",
+			"GroupId": "ParamGroup2",
+			"Name": "oSANTA"
+		},
+		{
+			"Id": "Param11",
+			"GroupId": "ParamGroup2",
+			"Name": "oDATE"
+		},
+		{
+			"Id": "Param12",
+			"GroupId": "ParamGroup2",
+			"Name": "oGYM"
+		},
+		{
+			"Id": "Param13",
+			"GroupId": "ParamGroup2",
+			"Name": "oCASUAL"
+		},
+		{
+			"Id": "Param14",
+			"GroupId": "ParamGroup2",
+			"Name": "oSLEEP"
+		},
+		{
+			"Id": "Param15",
+			"GroupId": "ParamGroup2",
+			"Name": "oUNDERWEAR"
+		},
+		{
+			"Id": "Param16",
+			"GroupId": "ParamGroup2",
+			"Name": "oSWIMSUIT"
+		},
+		{
+			"Id": "ParamEyeLOpen",
+			"GroupId": "ParamGroup3",
+			"Name": "EyeL Open"
+		},
+		{
+			"Id": "Param20",
+			"GroupId": "ParamGroup3",
+			"Name": "eANGRY"
+		},
+		{
+			"Id": "Param37",
+			"GroupId": "ParamGroup3",
+			"Name": "mANGRY"
+		},
+		{
+			"Id": "Param21",
+			"GroupId": "ParamGroup3",
+			"Name": "eSLUTFACE"
+		},
+		{
+			"Id": "Param38",
+			"GroupId": "ParamGroup3",
+			"Name": "mSLUTFACE"
+		},
+		{
+			"Id": "Param22",
+			"GroupId": "ParamGroup3",
+			"Name": "eHAPPY"
+		},
+		{
+			"Id": "Param39",
+			"GroupId": "ParamGroup3",
+			"Name": "mHAPPY"
+		},
+		{
+			"Id": "Param23",
+			"GroupId": "ParamGroup3",
+			"Name": "eANNOYED"
+		},
+		{
+			"Id": "Param40",
+			"GroupId": "ParamGroup3",
+			"Name": "mANNOYED"
+		},
+		{
+			"Id": "Param24",
+			"GroupId": "ParamGroup3",
+			"Name": "eSAD"
+		},
+		{
+			"Id": "Param41",
+			"GroupId": "ParamGroup3",
+			"Name": "mSAD"
+		},
+		{
+			"Id": "Param25",
+			"GroupId": "ParamGroup3",
+			"Name": "eYANDERE2"
+		},
+		{
+			"Id": "Param42",
+			"GroupId": "ParamGroup3",
+			"Name": "mYANDERE2"
+		},
+		{
+			"Id": "Param26",
+			"GroupId": "ParamGroup3",
+			"Name": "eYANDERE"
+		},
+		{
+			"Id": "Param43",
+			"GroupId": "ParamGroup3",
+			"Name": "mYANDERE"
+		},
+		{
+			"Id": "Param27",
+			"GroupId": "ParamGroup3",
+			"Name": "eMINDLESS"
+		},
+		{
+			"Id": "Param44",
+			"GroupId": "ParamGroup3",
+			"Name": "mMINDLESS"
+		},
+		{
+			"Id": "Param28",
+			"GroupId": "ParamGroup3",
+			"Name": "eSURPRISED"
+		},
+		{
+			"Id": "Param45",
+			"GroupId": "ParamGroup3",
+			"Name": "mSURPRISED"
+		},
+		{
+			"Id": "Param51",
+			"GroupId": "ParamGroup4",
+			"Name": "PUBES"
+		},
+		{
+			"Id": "Param61",
+			"GroupId": "ParamGroup4",
+			"Name": "PubesB"
+		},
+		{
+			"Id": "Param29",
+			"GroupId": "ParamGroup4",
+			"Name": "pCLIT"
+		},
+		{
+			"Id": "Param30",
+			"GroupId": "ParamGroup4",
+			"Name": "pNIPPLE"
+		},
+		{
+			"Id": "Param31",
+			"GroupId": "ParamGroup4",
+			"Name": "pTATTOO"
+		},
+		{
+			"Id": "Param32",
+			"GroupId": "ParamGroup4",
+			"Name": "pTONGUE"
+		},
+		{
+			"Id": "Param33",
+			"GroupId": "ParamGroup4",
+			"Name": "pLIPS"
+		},
+		{
+			"Id": "Param34",
+			"GroupId": "ParamGroup4",
+			"Name": "pNOSE"
+		},
+		{
+			"Id": "Param35",
+			"GroupId": "ParamGroup4",
+			"Name": "pEARRING"
+		},
+		{
+			"Id": "Param36",
+			"GroupId": "ParamGroup4",
+			"Name": "pNAVEL"
+		},
+		{
+			"Id": "Param46",
+			"GroupId": "ParamGroup4",
+			"Name": "aCOLLAR"
+		},
+		{
+			"Id": "Param47",
+			"GroupId": "ParamGroup4",
+			"Name": "aHAIRACC"
+		},
+		{
+			"Id": "Param48",
+			"GroupId": "ParamGroup4",
+			"Name": "aHEADACC"
+		},
+		{
+			"Id": "Param49",
+			"GroupId": "ParamGroup4",
+			"Name": "aneckACC"
+		},
+		{
+			"Id": "Param50",
+			"GroupId": "ParamGroup4",
+			"Name": "aMASK"
+		},
+		{
+			"Id": "Param56",
+			"GroupId": "ParamGroup4",
+			"Name": "aJAIL"
+		},
+		{
+			"Id": "Param57",
+			"GroupId": "ParamGroup4",
+			"Name": "aSANTA"
+		},
+		{
+			"Id": "Param58",
+			"GroupId": "ParamGroup4",
+			"Name": "aCASUAL"
+		},
+		{
+			"Id": "Param59",
+			"GroupId": "ParamGroup4",
+			"Name": "casualSTCK"
+		},
+		{
+			"Id": "Param60",
+			"GroupId": "ParamGroup4",
+			"Name": "aCUTTER"
+		},
+		{
+			"Id": "ParamAngleX",
+			"GroupId": "",
+			"Name": "Angle X"
+		},
+		{
+			"Id": "ParamAngleY",
+			"GroupId": "",
+			"Name": "Angle Y"
+		},
+		{
+			"Id": "ParamAngleZ",
+			"GroupId": "",
+			"Name": "Angle Z"
+		},
+		{
+			"Id": "ParamEyeLSmile",
+			"GroupId": "",
+			"Name": "EyeL Smile"
+		},
+		{
+			"Id": "ParamEyeROpen",
+			"GroupId": "",
+			"Name": "EyeR Open"
+		},
+		{
+			"Id": "ParamEyeRSmile",
+			"GroupId": "",
+			"Name": "EyeR Smile"
+		},
+		{
+			"Id": "ParamEyeBallX",
+			"GroupId": "",
+			"Name": "Eyeball X"
+		},
+		{
+			"Id": "ParamEyeBallY",
+			"GroupId": "",
+			"Name": "Eyeball Y"
+		},
+		{
+			"Id": "ParamBrowLY",
+			"GroupId": "",
+			"Name": "BrowL Y"
+		},
+		{
+			"Id": "ParamBrowRY",
+			"GroupId": "",
+			"Name": "BrowR Y"
+		},
+		{
+			"Id": "ParamBrowLX",
+			"GroupId": "",
+			"Name": "BrowL X"
+		},
+		{
+			"Id": "ParamBrowRX",
+			"GroupId": "",
+			"Name": "BrowR X"
+		},
+		{
+			"Id": "ParamBrowLAngle",
+			"GroupId": "",
+			"Name": "BrowL Angle"
+		},
+		{
+			"Id": "ParamBrowRAngle",
+			"GroupId": "",
+			"Name": "BrowR Angle"
+		},
+		{
+			"Id": "ParamBrowLForm",
+			"GroupId": "",
+			"Name": "BrowL Form"
+		},
+		{
+			"Id": "ParamBrowRForm",
+			"GroupId": "",
+			"Name": "BrowR Form"
+		},
+		{
+			"Id": "ParamMouthForm",
+			"GroupId": "",
+			"Name": "Mouth Form"
+		},
+		{
+			"Id": "ParamMouthOpenY",
+			"GroupId": "",
+			"Name": "Mouth Open"
+		},
+		{
+			"Id": "ParamCheek",
+			"GroupId": "",
+			"Name": "Cheek"
+		},
+		{
+			"Id": "ParamBodyAngleX",
+			"GroupId": "",
+			"Name": "Body X"
+		},
+		{
+			"Id": "ParamBodyAngleY",
+			"GroupId": "",
+			"Name": "Body Y"
+		},
+		{
+			"Id": "ParamBodyAngleZ",
+			"GroupId": "",
+			"Name": "Body Z"
+		},
+		{
+			"Id": "ParamHairFront",
+			"GroupId": "",
+			"Name": "Hair Move Front"
+		},
+		{
+			"Id": "ParamHairSide",
+			"GroupId": "",
+			"Name": "Hair Move Side"
+		},
+		{
+			"Id": "ParamHairBack",
+			"GroupId": "",
+			"Name": "Hair Move Back"
+		}
+	],
+	"ParameterGroups": [
+		{
+			"Id": "ParamGroup",
+			"GroupId": "",
+			"Name": "Body"
+		},
+		{
+			"Id": "ParamGroup2",
+			"GroupId": "",
+			"Name": "OUTFIT"
+		},
+		{
+			"Id": "ParamGroup3",
+			"GroupId": "",
+			"Name": "EXPRESSIOIN"
+		},
+		{
+			"Id": "ParamGroup4",
+			"GroupId": "",
+			"Name": "ACCS"
+		}
+	],
+	"Parts": [
+		{
+			"Id": "Part44",
+			"Name": "date_body2_pregnant.png"
+		},
+		{
+			"Id": "Part",
+			"Name": "Group 15"
+		},
+		{
+			"Id": "slut",
+			"Name": "slut"
+		},
+		{
+			"Id": "piercing",
+			"Name": "piercing"
+		},
+		{
+			"Id": "Part3",
+			"Name": "hoodie"
+		},
+		{
+			"Id": "expression",
+			"Name": "expression"
+		},
+		{
+			"Id": "pose2",
+			"Name": "pose2"
+		},
+		{
+			"Id": "pose7",
+			"Name": "pose3"
+		},
+		{
+			"Id": "pose8",
+			"Name": "pose1"
+		},
+		{
+			"Id": "Part2",
+			"Name": "pose 2"
+		},
+		{
+			"Id": "pose3",
+			"Name": "pose3"
+		},
+		{
+			"Id": "pose1",
+			"Name": "pose1"
+		},
+		{
+			"Id": "pose4",
+			"Name": "pose3"
+		},
+		{
+			"Id": "Part6",
+			"Name": "pose 1-2"
+		},
+		{
+			"Id": "normal27",
+			"Name": "normal"
+		},
+		{
+			"Id": "anggry",
+			"Name": "anggry"
+		},
+		{
+			"Id": "Part9",
+			"Name": "slut face"
+		},
+		{
+			"Id": "happy",
+			"Name": "happy"
+		},
+		{
+			"Id": "annoyed",
+			"Name": "annoyed"
+		},
+		{
+			"Id": "sad",
+			"Name": "sad"
+		},
+		{
+			"Id": "Part11",
+			"Name": "yandere 2"
+		},
+		{
+			"Id": "yandere2",
+			"Name": "yandere"
+		},
+		{
+			"Id": "Part12",
+			"Name": "Folder 10"
+		},
+		{
+			"Id": "Part13",
+			"Name": "Folder 9"
+		},
+		{
+			"Id": "normal",
+			"Name": "normal"
+		},
+		{
+			"Id": "Part14",
+			"Name": "hoodie Copy 2"
+		},
+		{
+			"Id": "Part15",
+			"Name": "jail Copy 2"
+		},
+		{
+			"Id": "Part17",
+			"Name": "Group 14 copy"
+		},
+		{
+			"Id": "Part18",
+			"Name": "wedding dress"
+		},
+		{
+			"Id": "cosplay",
+			"Name": "cosplay"
+		},
+		{
+			"Id": "Part19",
+			"Name": "sexy"
+		},
+		{
+			"Id": "Part20",
+			"Name": "santa"
+		},
+		{
+			"Id": "gym",
+			"Name": "gym"
+		},
+		{
+			"Id": "Part21",
+			"Name": "swim suit 2"
+		},
+		{
+			"Id": "Part22",
+			"Name": "underwear"
+		},
+		{
+			"Id": "Part23",
+			"Name": "casual 2"
+		},
+		{
+			"Id": "Part24",
+			"Name": "sleep"
+		},
+		{
+			"Id": "date2",
+			"Name": "date2"
+		},
+		{
+			"Id": "pose5",
+			"Name": "pose2"
+		},
+		{
+			"Id": "Part25",
+			"Name": "hoodie Copy"
+		},
+		{
+			"Id": "jail",
+			"Name": "jail"
+		},
+		{
+			"Id": "Part28",
+			"Name": "Group 16"
+		},
+		{
+			"Id": "Part29",
+			"Name": "Folder 1"
+		},
+		{
+			"Id": "Part30",
+			"Name": "wedding dress"
+		},
+		{
+			"Id": "cosplay3",
+			"Name": "cosplay"
+		},
+		{
+			"Id": "sexy",
+			"Name": "sexy"
+		},
+		{
+			"Id": "santa",
+			"Name": "santa"
+		},
+		{
+			"Id": "date4",
+			"Name": "date"
+		},
+		{
+			"Id": "gym3",
+			"Name": "gym"
+		},
+		{
+			"Id": "casual2",
+			"Name": "casual"
+		},
+		{
+			"Id": "sleep2",
+			"Name": "sleep"
+		},
+		{
+			"Id": "underwear",
+			"Name": "underwear"
+		},
+		{
+			"Id": "Part35",
+			"Name": "swim suit"
+		},
+		{
+			"Id": "cutter",
+			"Name": "cutter"
+		},
+		{
+			"Id": "hoodie",
+			"Name": "hoodie"
+		},
+		{
+			"Id": "jail2",
+			"Name": "jail"
+		},
+		{
+			"Id": "Part37",
+			"Name": "Folder 2"
+		},
+		{
+			"Id": "Part38",
+			"Name": "wedding dress"
+		},
+		{
+			"Id": "cosplay4",
+			"Name": "cosplay"
+		},
+		{
+			"Id": "sexy2",
+			"Name": "sexy"
+		},
+		{
+			"Id": "santa2",
+			"Name": "santa"
+		},
+		{
+			"Id": "date6",
+			"Name": "date"
+		},
+		{
+			"Id": "gym4",
+			"Name": "gym"
+		},
+		{
+			"Id": "casual3",
+			"Name": "casual"
+		},
+		{
+			"Id": "sleep3",
+			"Name": "sleep"
+		},
+		{
+			"Id": "underwear2",
+			"Name": "underwear"
+		},
+		{
+			"Id": "Part43",
+			"Name": "swim suit"
+		},
+		{
+			"Id": "cutter3",
+			"Name": "cutter"
+		},
+		{
+			"Id": "Part4",
+			"Name": "hoddie2 Copy"
+		},
+		{
+			"Id": "Part5",
+			"Name": "Folder 4 Copy"
+		},
+		{
+			"Id": "hoddie2",
+			"Name": "hoddie2"
+		},
+		{
+			"Id": "Part7",
+			"Name": "Folder 4"
+		},
+		{
+			"Id": "Part8",
+			"Name": "Folder 8"
+		},
+		{
+			"Id": "Part10",
+			"Name": "Folder 5"
+		},
+		{
+			"Id": "pregnant",
+			"Name": "pregnant"
+		},
+		{
+			"Id": "Part16",
+			"Name": "Folder 3"
+		},
+		{
+			"Id": "pregnant4",
+			"Name": "pregnant"
+		},
+		{
+			"Id": "normal4",
+			"Name": "normal"
+		},
+		{
+			"Id": "pregnant6",
+			"Name": "pregnant"
+		},
+		{
+			"Id": "normal6",
+			"Name": "normal"
+		},
+		{
+			"Id": "pregnant7",
+			"Name": "pregnant"
+		},
+		{
+			"Id": "normal7",
+			"Name": "normal"
+		},
+		{
+			"Id": "pregnant8",
+			"Name": "pregnant"
+		},
+		{
+			"Id": "normal8",
+			"Name": "normal"
+		},
+		{
+			"Id": "pregnant9",
+			"Name": "pregnant"
+		},
+		{
+			"Id": "normal9",
+			"Name": "normal"
+		},
+		{
+			"Id": "pregnant10",
+			"Name": "pregnant"
+		},
+		{
+			"Id": "normal10",
+			"Name": "normal"
+		},
+		{
+			"Id": "pregnant11",
+			"Name": "pregnant"
+		},
+		{
+			"Id": "normal11",
+			"Name": "normal"
+		},
+		{
+			"Id": "Part26",
+			"Name": "preg Copy"
+		},
+		{
+			"Id": "Part27",
+			"Name": "Folder 6 Copy 2"
+		},
+		{
+			"Id": "pregnant15",
+			"Name": "pregnant"
+		},
+		{
+			"Id": "outfit",
+			"Name": "outfit"
+		},
+		{
+			"Id": "pregnant19",
+			"Name": "pregnant"
+		},
+		{
+			"Id": "normal15",
+			"Name": "normal"
+		},
+		{
+			"Id": "pregnant21",
+			"Name": "pregnant"
+		},
+		{
+			"Id": "Part31",
+			"Name": "Group 13"
+		},
+		{
+			"Id": "pregnant23",
+			"Name": "pregnant"
+		},
+		{
+			"Id": "Part32",
+			"Name": "Group 6"
+		},
+		{
+			"Id": "pregnant24",
+			"Name": "pregnant"
+		},
+		{
+			"Id": "normal17",
+			"Name": "normal"
+		},
+		{
+			"Id": "normal18",
+			"Name": "normal"
+		},
+		{
+			"Id": "pregnant25",
+			"Name": "pregnant"
+		},
+		{
+			"Id": "Part33",
+			"Name": "Group 1 copy"
+		},
+		{
+			"Id": "Part34",
+			"Name": "Group 1"
+		},
+		{
+			"Id": "pregnant26",
+			"Name": "pregnant"
+		},
+		{
+			"Id": "normal19",
+			"Name": "normal"
+		},
+		{
+			"Id": "preg3",
+			"Name": "preg"
+		},
+		{
+			"Id": "Part36",
+			"Name": "Folder 6"
+		},
+		{
+			"Id": "pregnant28",
+			"Name": "pregnant"
+		},
+		{
+			"Id": "pregnant30",
+			"Name": "pregnant"
+		},
+		{
+			"Id": "normal22",
+			"Name": "normal"
+		},
+		{
+			"Id": "pregnant32",
+			"Name": "pregnant"
+		},
+		{
+			"Id": "Part39",
+			"Name": "Group 13"
+		},
+		{
+			"Id": "pregnant34",
+			"Name": "pregnant"
+		},
+		{
+			"Id": "Part40",
+			"Name": "Group 6"
+		},
+		{
+			"Id": "pregnant35",
+			"Name": "pregnant"
+		},
+		{
+			"Id": "normal24",
+			"Name": "normal"
+		},
+		{
+			"Id": "normal25",
+			"Name": "normal"
+		},
+		{
+			"Id": "pregnant36",
+			"Name": "pregnant"
+		},
+		{
+			"Id": "Part41",
+			"Name": "Group 1 copy"
+		},
+		{
+			"Id": "Part42",
+			"Name": "Group 1"
+		},
+		{
+			"Id": "pregnant37",
+			"Name": "pregnant"
+		},
+		{
+			"Id": "normal26",
+			"Name": "normal"
+		}
+	]
+}

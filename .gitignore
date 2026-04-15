@@ -1,0 +1,31 @@
+# Compiled Ren'Py bytecode
+*.rpyc
+
+# Image assets
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.bmp
+*.tif
+*.tiff
+*.svg
+*.webm
+
+# Sound assets
+*.mp3
+*.ogg
+*.wav
+*.flac
+*.m4a
+*.aac
+*.wma
+*.aiff
+
+saves/**
+python-packages/**
+cache/**
+
+*.moc3
+*.ttf

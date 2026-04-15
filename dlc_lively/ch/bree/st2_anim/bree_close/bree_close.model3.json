@@ -1,0 +1,48 @@
+{
+	"Version": 3,
+	"FileReferences": {
+		"Moc": "bree_close.moc3",
+		"Textures": [
+			"bree_close.2048/texture_00.webp",
+			"bree_close.2048/texture_01.webp",
+			"bree_close.2048/texture_02.webp",
+			"bree_close.2048/texture_03.webp",
+			"bree_close.2048/texture_04.webp",
+			"bree_close.2048/texture_05.webp",
+			"bree_close.2048/texture_06.webp",
+			"bree_close.2048/texture_07.webp",
+			"bree_close.2048/texture_08.webp",
+			"bree_close.2048/texture_09.webp",
+			"bree_close.2048/texture_10.webp",
+			"bree_close.2048/texture_11.webp",
+			"bree_close.2048/texture_12.webp",
+			"bree_close.2048/texture_13.webp",
+			"bree_close.2048/texture_14.webp",
+			"bree_close.2048/texture_15.webp",
+			"bree_close.2048/texture_16.webp",
+			"bree_close.2048/texture_17.webp",
+			"bree_close.2048/texture_18.webp",
+			"bree_close.2048/texture_19.webp",
+			"bree_close.2048/texture_20.webp",
+			"bree_close.2048/texture_21.webp",
+			"bree_close.2048/texture_22.webp",
+			"bree_close.2048/texture_23.webp",
+			"bree_close.2048/texture_24.webp"
+		],
+		"Physics": "bree_close.physics3.json",
+		"DisplayInfo": "bree_close.cdi3.json"
+	},
+	"Groups": [
+		{
+			"Target": "Parameter",
+			"Name": "LipSync",
+			"Ids": []
+		},
+		{
+			"Target": "Parameter",
+			"Name": "EyeBlink",
+			"Ids": []
+		}
+	],
+	"HitAreas": []
+}

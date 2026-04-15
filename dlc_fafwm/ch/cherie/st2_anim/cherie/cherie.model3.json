@@ -1,0 +1,39 @@
+{
+	"Version": 3,
+	"FileReferences": {
+		"Moc": "cherie.moc3",
+		"Textures": [
+			"cherie.2048/texture_00.webp",
+			"cherie.2048/texture_01.webp",
+			"cherie.2048/texture_02.webp",
+			"cherie.2048/texture_03.webp",
+			"cherie.2048/texture_04.webp",
+			"cherie.2048/texture_05.webp",
+			"cherie.2048/texture_06.webp",
+			"cherie.2048/texture_07.webp",
+			"cherie.2048/texture_08.webp",
+			"cherie.2048/texture_09.webp",
+			"cherie.2048/texture_10.webp",
+			"cherie.2048/texture_11.webp",
+			"cherie.2048/texture_12.webp",
+			"cherie.2048/texture_13.webp",
+			"cherie.2048/texture_14.webp",
+			"cherie.2048/texture_15.webp"
+		],
+		"Physics": "cherie.physics3.json",
+		"DisplayInfo": "cherie.cdi3.json"
+	},
+	"Groups": [
+		{
+			"Target": "Parameter",
+			"Name": "LipSync",
+			"Ids": []
+		},
+		{
+			"Target": "Parameter",
+			"Name": "EyeBlink",
+			"Ids": []
+		}
+	],
+	"HitAreas": []
+}

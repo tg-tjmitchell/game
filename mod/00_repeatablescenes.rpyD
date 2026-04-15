@@ -1,0 +1,2389 @@
+# Version 2 Jul 28, 2025  LazyEyeOzzy ########################################Jul 10, 2025  #43,176########################################
+#Inspired by the earlier talk about the Amy band threesome events, I decided to do a little experiment with making one-time scenes being repeatable, specifically the ones involving Amy and Sasha/Kleio/Anna for the band harem, and I threw in the Palla/Sasha scene from the fashion harem as well since it triggers a bit differently.
+# All the repeat events require the original events to have happened (but any choices made during it is irrelevant, so even if you didn't get the threesome scene for one reason or another, you'll get another chance). Since the CG is the same, so are the basic triggers for the events. Specifically:
+#+Palla/Sasha: Be in clothing store at mall while Sasha and Palla are both there. 50% chance.
+#+Amy/Kleio: Take Kleio on a date at the pub. 10% chance.
+#+Amy/Anna: Take Anna on a date at the water park. 25% chance.
+#+Amy/Sasha: Take Sasha on a date at the amusement park. 25% chance.
+#The Palla/Sasha event is a copy of the original, with slightly re-written text to fit the differences. The Amy/Kleio event has a (badly) written scene before calling the original threesome scene. Amy/Anna and Amy/Sasha contain some placeholder text before the originalthreesome scene, because as I realized during the Kleio scene, I'm not awriter and it took way too much time to do. There is one minor issue I was unable to resolve, and that is finding a way to cancel the active date. If anyone knows a method to do that, I'm all ears.
+# I don't know that I'll ever get around to doing anything more about it than I already have, but I figured I might as well share what I made in case anyone is interested. If anyone wants to continue/contribute/collaborate, I'm open to suggestions insofar time allows, but that's about it.
+#Like Reactions: jhose15xs, Jokk999, mams3425 and 1 other person ########################################Jul 28, 2025  #43,282########################################
+#So as it turns out, my summer was (and is) so hotthat any sort of physical activity was borderline suicidal to engage in, so I ended up with a lot of time doing nothing at home. Some of thattime I spent on updating my earlier little mod for repeatable scenes. Most of them are just scenes you've already seen (and it is in fact a condition for being able to repeat them), but I also added some scenes from alternative paths or modified some scenes. In no particular order, the scenes and how to trigger them are:
+#Spoiler: Scenes  
+#+Maid café Bree BJ - Maid café interaction at closing time while Bree is present
+#+Maid café Kiara BJ - Maid café interaction while Bree is absent
+#+Waterpark Amy/Anna threesome - Water park interaction, 10PM-2PM
+#+Studio band fivesome - Studio interaction while Sasha, Kleio and Anna is present
+#+Club Cassidy/Palla BJ - Club main area interaction
+#+Minami stuck - 1% chance during afternoon if Mike and Minami is at home
+#+Bree kitchen BJ - 50% chance when having a meal in the kitchen alone with Bree
+#+Bree pool BJ - 25% chance when swimming in the pool between 9AM and 8PM while Bree is at home
+#+Clothes store Sasha/Palla threesome - Be in clothing store when both Sasha and Palla are there
+#+Electronics store Amy sex - Interact with Amy in the store after 5PM
+#+Club Lexi/Sasha sex - Interact with Lexi or Sasha while both are in the club
+#+Gym Ayesha/Hanna BJ - Interact with Ayesha or Hanna in the gym after 8PM
+#+Gym Hanna sex - Interact with Hanna at the gym after 8PM
+#+Gym Hanna masturbation/shower BJ - Interact with Hanna at the gym after 8PM
+#+Park Amy/Kleio threesome - Interact with Amy or Kleio while both are in the pub
+#+Harmony nun cosplay - Interact with Harmony (with low purity) Sunday between 12PM and 6PM while she's at church
+#+Audrey/Sasha threesome - Talk to Audrey or Sasha to set up a date
+#+Amusement park Amy/Sasha threesome - Talk to Sasha or Amy to set up a date
+#+Office Cassidy BJ (alternative from Audrey/Cassidy confrontation) - Added option to sex with Cassidy at work office
+#+Office Cassidy oral (from dom path) - Added option to sex with Cassidy at work office
+#+Pool lexi sex - Added option to sex with Lexi if she's alone at the home pool past 8PM
+#+Bree's Bowsette cosplay - Added option to sex with Bree while she's in her room
+#I tried to make them opt-in to minimize how intrusive they are, rather than having them trigger randomly when you might not want them to. Some still do that, mostly because I added them early, couldn't think of a better way to do it, and just left them like that. In some cases, like the Palla/Cassidy showdown, their schedule at the club doesn't seem to intersect after you've progressed their story, so I had to work around that.
+# There are a few caveats. First, I can't do CG, which means I work with what I have. Second, I'm not a writer, and some scenes are so obviously not written to fit a repeat event. I tried to edit some of the scenes tomake it less jarring, including how the CG is handled, but it's not always entirely successful, and even when it works out, don't expect to see Shakespeare reborn. An example of the CG is Cassidy having inconsistent clothing on/off during her office sex scene. An example of the writing is, well, basically anything I had to re-write.
+# As it turns out, overriding existing things is not as easy as I hoped, so there are some ugly workarounds, including copying large parts of theactual scene logic. Unfortunately, this means that if any of these things get patched, it may have unexpected results with this mod. It also means I have to distribute it with original materials in it, which is not typically something I want to do, but my options are limited short of rewriting everything (which I won't). Hopefully it is seen in the spirit it is intended, with imitation being the highest form of flattery.
+# If anyone wants to continue this, be my guest. If you have suggestions for scenes I missed, or suggestions for improvements in the ones I already added, I promise nothing but I'll at least consider it.
+#Last edited: Tuesday Jul 29, 2025 at 9:42 AM
+#Attachments  ->  00_repeatablescenes.rpy  ->  33.3 KB Views: 0 -> 123.9 KB
+#Room activity block, needs to load early for room activity initialization  # posts/17503287 posts/17663807  #
+init python:
+    #Maid cafe Bree/Kiara BJ
+    Activity(**{
+        "name": "maidcafe_special_order_repeat",
+        "display_name": "Special service",
+        "label": "maidcafe_special_order_repeat",
+        "duration": 1,
+        "rooms": "maidcafe",
+        "once_day": True,
+        "do_once": False,
+        "icon": "fuck",
+        "conditions": [
+            HeroTarget(
+                IsGender("male"),
+            ),
+            Or(
+                And(
+                    IsDone("bree_event_08b"),
+                    PersonTarget(bree,
+                        Not(IsHidden()),
+                        IsRoom("maidcafe"),
+                    ),
+                    IsHour(18, 20),
+                ),
+                And(
+                    IsDone("bree_event_12b"),
+                    PersonTarget(bree,
+                        Not(IsRoom("maidcafe")),
+                    ),
+                ),
+            ),
+        ],
+    })
+
+    #Waterpark Amy/Anna threesome
+    Activity(**{
+        "name": "band_harem_amy_anna_threesome_repeat",
+        "display_name": "Invite Anna and Amy to the waterpark",
+        "label": "band_harem_amy_anna_threesome_repeat",
+        "duration": 2,
+        "rooms": "waterpark",
+        "once_day": True,
+        "do_once": False,
+        "icon": "fuck",
+        "conditions": [
+            'Harem.together("anna", "amy")',
+            IsHour(10,14),
+            HeroTarget(
+                IsGender("male"),
+                IsRoom("waterpark"),
+            ),
+            PersonTarget(amy,
+                Not(IsHidden()),
+            ),
+            PersonTarget(anna,
+                Not(IsHidden()),
+            ),
+        ],
+    })
+    
+    #Band studio fivesome
+    Activity(**{
+        "name": "band_studio_fivesome_repeat",
+        "display_name": "Fivesome with the band",
+        "label": "band_studio_fivesome_repeat",
+        "duration": 1,
+        "rooms": "studio",
+        "once_day": True,
+        "do_once": False,
+        "icon": "fuck",
+        "conditions": [
+            IsDone("band_harem_amy_event_11"),
+            HeroTarget(
+                IsGender("male"),
+                IsRoom("studio"),
+            ),
+            PersonTarget(sasha,
+                Not(IsHidden()),
+                IsPresent(),
+            ),
+            PersonTarget(kleio,
+                Not(IsHidden()),
+                IsPresent(),
+            ),
+            PersonTarget(anna,
+                Not(IsHidden()),
+                IsPresent(),
+            ),
+            PersonTarget(amy,
+                Not(IsHidden()),
+            ),
+        ],
+    })
+
+    #Cassidy/Palla club BJ
+    Activity(**{
+        "name": "cassidy_palla_club_bj_repeat",
+        "display_name": "Invite Cassidy and Palla to go clubbing",
+        "label": "cassidy_palla_club_bj_repeat",
+        "duration": 2,
+        "rooms": "nightclub",
+        "once_day": True,
+        "do_once": False,
+        "icon": "fuck",
+        "conditions": [
+            IsDone("cassidy_palla_showdown"),
+            HeroTarget(
+                IsGender("male"),
+                IsRoom("nightclub"),
+            ),
+            PersonTarget(palla,
+                Not(IsHidden()),
+            ),
+            PersonTarget(cassidy,
+                Not(IsHidden()),
+            ),
+        ],
+    })
+
+init 999 python:
+    #Custom checker for Audrey/Sasha date scheduling
+    class IsLabelAppointmentPlanned(SetChecker):
+        """Checker that verifies if a labeled appointment is planned."""
+        __slots__ = ()
+        
+        def __call__(self):
+            for ap_label in self._values:
+                if hero.calendar.find(label=ap_label):
+                    return True
+            return False
+    
+    #Scope for activity overrides
+    def init_activity_overrides():
+        #Override default Cassidy office interaction and add girlfriend as valid status
+        ac = BaseActivity.find("cassidy_fuck_mc_office")
+        ac.label = "cassidy_fuck_mc_office_override"
+        for cnd in ac.conditions[:]:
+            if isinstance(cnd, PersonTarget) and cnd.id == "cassidy":
+                for chk in cnd.checkers[:]:
+                    if isinstance(chk, IsFlag) and chk._flag == "status":
+                        chk._values.add("girlfriend")
+        
+        #Override default Lexi home interaction (for pool)
+        BaseActivity.find("fuck_lexi_home").label = "fuck_lexi_home_override"
+        
+        #Override default Bree home interaction (for Bree's room cosplay)
+        BaseActivity.find("fuck_bree").label = "fuck_bree_override"
+
+    init_activity_overrides()
+
+    #Minami stuck
+    Event(**{
+        "name": "minami_stuck_repeat",
+        "label": "minami_stuck_repeat",
+        "duration": 0,
+        "priority": 500,
+        "conditions": [
+            IsDone("minami_event_04"),
+            IsTimeOfDay("afternoon"),
+            HeroTarget(
+                HasRoomTag("home")
+            ),
+            PersonTarget(minami,
+                Not(IsHidden()),
+                HasRoomTag("home"),
+            ),
+        ],
+        "music": "music/roa_music/new_days.ogg",
+        "chances": 1,
+        "once_day": True,
+        "do_once": False,
+    })
+
+    #Bree kitchen BJ
+    Event(**{
+        "name": "bree_kitchen_bj_repeat",
+        "label": "bree_kitchen_bj_repeat",
+        "duration": 1,
+        "priority": 500,
+        "chances": 50,
+        "do_once": False,
+        "once_day": True,
+        "conditions": [
+            IsDone("bree_event_09c"),
+            HeroTarget(
+                IsGender("male"),
+                IsActivity("generic_meal"),
+            ),
+            PersonTarget(bree,
+                Not(IsHidden()),
+            ),
+            RoomTarget("kitchen",
+                NPCInRoom("bree"),
+                NPCNumber(1)
+            ),
+        ],
+    })
+
+    #Bree pool BJ
+    Event(**{
+        "name": "bree_pool_throat_repeat",
+        "label": "bree_pool_throat_repeat",
+        "priority": 500,
+        "music": "music/roa_music/juice.ogg",
+        "chances": 25,
+        "once_day": True,
+        "do_once": False,
+        "conditions": [
+            IsDone("bree_pool_throat"),
+            IsHour(9, 19),
+            HeroTarget(
+                IsGender("male"),
+                IsActivity("swim_pool_home"),
+            ),
+            PersonTarget(bree,
+                Not(IsHidden()),
+                HasRoomTag("home"),
+                Not(IsActivity("sleep")),
+            ),
+        ],
+    })
+
+    #Sasha/Palla clothes store threesome
+    Event(**{
+        "name": "sasha_palla_store_threesome_repeat",
+        "label": "sasha_palla_store_threesome_repeat",
+        "music": "music/roa_music/smile_for_me.ogg",
+        "chances": 100,
+        "once_day": True,
+        "do_once": False,
+        "conditions": [
+            IsDone("best_customer_service"),
+            HeroTarget(
+                IsGender("male"),
+                IsRoom("clothesshop"),
+            ),
+            PersonTarget(sasha,
+                Not(IsHidden()),
+                IsPresent(),
+            ),
+            PersonTarget(palla,
+                Not(IsHidden()),
+                IsPresent(),
+            ),
+        ],
+    })
+
+    #Amy electronics store sex
+    InteractActivity(**{
+        "name": "amy_electronics_store_sex_repeat",
+        "display_name": "Fuck",
+        "label": "amy_electronics_store_sex_repeat",
+        "duration": 1,
+        "once_day": True,
+        "do_once": False,
+        "icon": "fuck",
+        "conditions": [
+            IsDone("amy_teaser_sex"),
+            IsHour(17, 23),
+            HeroTarget(
+                IsGender("male"),
+                IsRoom("electronic"),
+            ),
+            PersonTarget(amy,
+                Not(IsHidden()),
+                IsActive(),
+            ),
+        ],
+    })
+
+    #Lexi/Sasha club bathroom sex
+    InteractActivity(**{
+        "name": "lexi_sasha_club_sex_repeat",
+        "display_name": "Dance with Lexi and Sasha",
+        "label": "lexi_sasha_club_sex_repeat",
+        "duration": 1,
+        "once_day": True,
+        "do_once": False,
+        "icon": "fuck",
+        "conditions": [
+            IsDone("lexi_sasha_fuck"),
+            HeroTarget(
+                IsGender("male"),
+                IsRoom("nightclub"),
+            ),
+            RoomTarget("nightclub",
+                NPCInRoom("lexi", "sasha"),
+            ),
+            Or(
+                PersonTarget(lexi,
+                    IsActive(),
+                ),
+                PersonTarget(sasha,
+                    IsActive(),
+                ),
+            )
+        ],
+    })
+
+    #Ayesha/Hanna gym BJ
+    InteractActivity(**{
+        "name": "ayesha_hanna_gym_bj_repeat",
+        "display_name": "Have a 'workout' with Ayesha and Hanna",
+        "label": "ayesha_hanna_gym_bj_repeat",
+        "duration": 1,
+        "once_day": True,
+        "icon": "fuck",
+        "conditions": [
+            IsDone("sporty_harem_event_02"),
+            IsHour(20,23),
+            HeroTarget(
+                IsGender("male"),
+                IsRoom("gym"),
+                IsFlag("gymmember"),
+            ),
+            RoomTarget("gym",
+                NPCInRoom("ayesha", "hanna"),
+            ),
+            Or(
+                PersonTarget(hanna,
+                    IsActive(),
+                ),
+                PersonTarget(ayesha,
+                    IsActive(),
+                ),
+            ),
+        ],
+    })
+
+    #Hanna gym sex doggy / masturbation+BJ
+    InteractActivity(**{
+        "name": "hanna_gym_sex_repeat",
+        "display_name": "Have a 'workout' with Hanna",
+        "label": "hanna_gym_sex_repeat",
+        "duration": 1,
+        "once_day": True,
+        "icon": "fuck",
+        "conditions": [
+            Or(
+                IsDone("hanna_event_03"),
+                IsDone("hanna_event_10"),
+            ),
+            IsHour(20,23),
+            HeroTarget(
+                IsGender("male"),
+                IsRoom("gym"),
+                IsFlag("gymmember"),
+            ),
+            PersonTarget(hanna,
+                IsActive(),
+                IsRoom("gym"),
+            ),
+        ],
+    })
+
+    #Amy/Kleio park threesome
+    InteractActivity(**{
+        "name": "band_harem_amy_kleio_threesome_repeat",
+        "display_name": "Have fun with Amy and Kleio",
+        "label": "band_harem_amy_kleio_threesome_repeat",
+        "once_day": True,
+        "duration": 2,
+        "icon": "fuck",
+        "conditions": [
+            'Harem.together("kleio", "amy")',
+            HeroTarget(
+                IsGender("male"),
+                IsRoom("pub"),
+            ),
+            RoomTarget("pub",
+                NPCInRoom("amy", "kleio"),
+            ),
+            Or(
+                PersonTarget(amy,
+                    IsActive(),
+                ),
+                PersonTarget(kleio,
+                    IsActive(),
+                ),
+            ),
+        ],
+    })
+    
+    #Harmony nun cosplay
+    InteractActivity(**{
+        "name": "harmony_nun_cosplay",
+        "display_name": "Harmony cosplay",
+        "label": "harmony_nun_cosplay",
+        "duration": 2,
+        "once_day": True,
+        "icon": "fuck",
+        "conditions": [
+            IsHour(12, 18),
+            IsDayOfWeek("7"),
+            HeroTarget(
+                IsGender("male"),
+                IsRoom("church"),
+            ),
+            PersonTarget(harmony,
+                HasTrait("slutty"),
+                IsRoom("church"),
+                IsActive(),
+            ),
+        ],
+    })
+    
+    #Audrey/Sasha jealous threesome (Audrey talk)
+    SpecificTalkSubject(**{
+        "name": "sasha_audrey_jealous_threesome_arrange_repeat_audrey",
+        "display_name": "Ask Audrey for another threesome with Sasha",
+        "label": "sasha_audrey_jealous_threesome_arrange_repeat",
+        "duration": 0,
+        "do_once": False,
+        "once_week": True,
+        "icon": "button_sasha",
+        "conditions": [
+            IsDone("jealous_harem_03"),
+            Not(IsLabelAppointmentPlanned("jealous_threesome")),
+            HeroTarget(
+                IsGender("male"),
+            ),
+            PersonTarget(sasha,
+                Not(IsHidden()),
+            ),
+            PersonTarget(audrey,
+                Not(IsHidden()),
+                IsActive(),
+            ),
+        ],
+    })
+
+    #Audrey/Sasha jealous threesome (Sasha talk)
+    SpecificTalkSubject(**{
+        "name": "sasha_audrey_jealous_threesome_arrange_repeat_sasha",
+        "display_name": "Ask Sasha for another threesome with Audrey",
+        "label": "sasha_audrey_jealous_threesome_arrange_repeat",
+        "duration": 0,
+        "do_once": False,
+        "once_week": True,
+        "icon": "button_audrey",
+        "conditions": [
+            IsDone("jealous_harem_03"),
+            Not(IsLabelAppointmentPlanned("jealous_threesome")),
+            HeroTarget(
+                IsGender("male"),
+            ),
+            PersonTarget(sasha,
+                Not(IsHidden()),
+                IsActive(),
+            ),
+            PersonTarget(audrey,
+                Not(IsHidden()),
+            ),
+        ],
+    })
+
+    #Amusement park Amy/Sasha threesome (Amy talk)
+    SpecificTalkSubject(**{
+        "name": "band_harem_amy_sasha_threesome_arrange_repeat_amy",
+        "display_name": "Take Amy and Sasha to the amusement park",
+        "label": "band_harem_amy_sasha_threesome_arrange_repeat",
+        "duration": 0,
+        "do_once": False,
+        "once_week": True,
+        "icon": "button_sasha",
+        "conditions": [
+            'Harem.together("amy", "sasha")',
+            Not(IsLabelAppointmentPlanned("band_harem_amy_sasha_threesome_repeat")),
+            HeroTarget(
+                IsGender("male"),
+            ),
+            PersonTarget(sasha,
+                Not(IsHidden()),
+            ),
+            PersonTarget(amy,
+                Not(IsHidden()),
+                IsActive(),
+            ),
+        ],
+    })
+    
+    #Amusement park Amy/Sasha threesome (Sasha talk)
+    SpecificTalkSubject(**{
+        "name": "band_harem_amy_sasha_threesome_arrange_repeat_sasha",
+        "display_name": "Take Amy and Sasha to the amusement park",
+        "label": "band_harem_amy_sasha_threesome_arrange_repeat",
+        "duration": 0,
+        "do_once": False,
+        "once_week": True,
+        "icon": "button_amy",
+        "conditions": [
+            'Harem.together("amy", "sasha")',
+            Not(IsLabelAppointmentPlanned("band_harem_amy_sasha_threesome_repeat")),
+            HeroTarget(
+                IsGender("male"),
+            ),
+            PersonTarget(sasha,
+                Not(IsHidden()),
+                IsActive(),
+            ),
+            PersonTarget(amy,
+                Not(IsHidden()),
+            ),
+        ],
+    })
+
+#Minami stuck
+label minami_stuck_repeat:
+    call minami_event_04 from _call_minami_stuck_repeat
+    return
+
+#Bree pool BJ
+label bree_pool_throat_repeat:
+    call bree_pool_throat from _call_bree_pool_throat_repeat
+    return
+
+#Bree kitchen BJ
+label bree_kitchen_bj_repeat:
+    scene bg kitchen
+    "As I settle down with my meal and start eating, I feel something brushing up against my legs."
+    "A quick glance under the table reveals Bree smiling back up at me as she unzips my fly."
+    scene bree kitchen bj
+    show bree kitchen bj flaccid
+    with fade
+    "[bree.name] remains silent as she gently pulls my cock out of my pants."
+    "And then I feel her begin to stroke and lick at it, bringing it to life."
+    show bree kitchen bj rub
+    "I keep right on eating my meal whole time."
+    "After all, [bree.name] seems to have planned this whole thing out."
+    "So it feels like the right thing to do to get the complete experience!"
+    "Pretty soon I'm feeling the warm, welcome sensation of [bree.name]'s mouth."
+    "And she's so gentle that I find myself slowing down almost in sympathy."
+    "She's already got her lips wrapped around the head."
+    show sexinserts head bree zorder 1 at center, zoomAt(1,(720,810))
+    show bree kitchen bj blow
+    "And when she starts to swallow it deeper, I can't help moaning a little."
+    "This only seems to encourage [bree.name], and she does more of the same."
+    "Her speed increases too."
+    "And I can picture her head, bobbing up and down under there!"
+    "I can't keep from moaning some more, as though the food's just that good."
+    show bree kitchen bj cumblow
+    "Anyone walking in on me right now would probably assume this is the best food ever cooked."
+    "By now, [bree.name]'s arms are wrapped around my waist and she's all but deep-throating me."
+    "I hadn't noticed, but I've almost made it the whole way through the meal too."
+    show sexinserts head bree cum zorder 1 at center, zoomAt(1,(720,810))
+    with vpunch
+    "And almost in the same moment, I feel myself explode inside of [bree.name]'s own mouth!"
+    with vpunch
+    pause 0.25
+    with vpunch
+    pause 0.25
+    show bree kitchen bj open -blow -cumblow cummouth rub cumrub
+    "She coughs a little in surprise, but soon regains her composure."
+    "Then I feel her dutifully swallow as much as she's able."
+    "She licks me clean afterwards, before putting my cock away inside of my pants."
+    "I'm wiping my mouth on a napkin when she emerges from under the table."
+    hide sexinserts
+    scene bg kitchen
+    show bree happy
+    with fade
+    "And she's mirroring me again by wiping her lips on the back of her hand."
+    "[bree.name] smiles at me, eager to hear how I liked her efforts."
+    mike.say "Wow [bree.name]! That sure was something."
+    show bree flirt blush
+    "[bree.name]'s cheeks flush with genuine pleasure at the praise."
+    if bree.flags.mikeNickname:
+        bree.say "Oh, thank you, [hero.name]."
+    bree.say "And thank you for my meal too."
+    bree.say "It was most delicious and satisfying!"
+    "I smile and nod, still feeling like one of those old-fashioned guys."
+    "Like the king of my very own castle."
+    "But with a willing slave in place of a queen!"
+    return
+
+#Sasha/Palla clothes store threesome
+label sasha_palla_store_threesome_repeat:
+    "I walk up to the store where Sasha works, expecting to be greeted by her dealing with shoppers."
+    "But as I walk inside, I'm surprised to find that she doesn't seem to be around."
+    "Puzzled by all of this, I make a quick circuit of the store to find her."
+    "It's only when I pass the door to the back of the store that I find any evidence of her presence."
+    "And that's what sounds like the raised voices of two women, yelling back a forth at each other."
+    "For a moment I think about opening the door to see what the commotion's all about."
+    "But the sign attached to it clearly reads 'Staff Only'."
+    "So maybe that's not the best idea?"
+    menu:
+        "Ignore the voices":
+            "Yeah, I think discretion really is the better part of valour."
+            "Especially when it comes to walking in on two women fighting."
+            "I mean, I'm not even supposed to go back there to begin with."
+            "And are the pair of them going to do when they set eyes on me?"
+            "Nothing apart from turning all of their attentions in my direction!"
+            "I shake my head and turn towards the entrance of the store."
+            "I can always chat with Sasha when she gets home."
+            "And that way there's no chance of me getting into trouble either."
+            "So I return back to the main floor of the store, not stopping to look back."
+        "Investigate the voices":
+            "I think about it for a moment, and then I resolutely shake my head."
+            "I really should check it out, even if only for Sasha's sake."
+            "At the very least I could end up getting told off for walking into the back of the store."
+            "But the worst scenario might actually involve Sasha or one of her co-workers being in trouble."
+            "And what kind of an asshole would walk away from that kind of a situation?"
+            "So I take a deep breath and turn the door-handle as quietly as I can."
+            "Then I inch the door open and step through it..."
+            if not hero.has_skill("sneaky") and hero.fitness < 50:
+                "I try my best to be quiet, but I guess I don't manage to pull it off."
+                "That's because, almost the same moment I open the door, the voices fall silent."
+                "And before I can as much as peer around the edge of the door, Sasha appears."
+                show sasha surprised
+                "In fact she almost pushes the door into my face, she appears so suddenly!"
+                mike.say "Whoa, Sasha!"
+                mike.say "It's only me!"
+                show fx exclamation
+                sasha.say "[hero.name]!"
+                hide fx
+                show sasha annoyed
+                sasha.say "What in the hell?"
+                sasha.say "Why are you even here?!?"
+                "I hold my hands up in a gesture of surrender."
+                "And I instinctively back away from Sasha as I do so."
+                "She instantly follows me into the store, closing the door behind her."
+                mike.say "Erm...this is a store, Sasha."
+                mike.say "And the sign in the window says it's open too."
+                mike.say "I didn't know I needed permission to come inside!"
+                "I can see now that Sasha's a bit of a mess."
+                "Her clothes are in a state of disarray and she's sweating too."
+                "She seems confused and angry, far more than the circumstances justify."
+                show sasha normal
+                sasha.say "I...I guess you're right..."
+                sasha.say "But I was busy back there just now!"
+                sasha.say "You can't just walk into staff only parts of the store!"
+                "I can't help looking over her shoulder at the door to the back of the store."
+                "What on earth could she have been doing back there to get her this worked-up?"
+                mike.say "Sasha..."
+                mike.say "Are they working you too hard?"
+                mike.say "I mean...I just wanted to say hello while I was here."
+                mike.say "But it's not worth it if you're going to collapse from exhaustion!"
+                "Sasha looks at me for a moment like she has no idea what I'm talking about."
+                "But then recognition dawns on her face and she shakes her head."
+                sasha.say "No, [hero.name]..."
+                sasha.say "It's okay, really it is."
+                show sasha annoyed
+                sasha.say "I was just dealing with a customer just now."
+                sasha.say "One that's REALLY demanding, you know?"
+                "I can't help nodding, as I've worked in retail myself."
+                "And I know how that kind of customer can be."
+                mike.say "Okay, Sasha, okay."
+                mike.say "I see now that this isn't a good time."
+                mike.say "We can chat when you get off your shift."
+                show sasha happy
+                sasha.say "Thanks for understanding, [hero.name]."
+                sasha.say "I'll see you when I get home tonight."
+                "I give Sasha a smile and a wave as I return to the main floor of the store."
+                hide sasha
+                "Boy, I sure hope those guys know how lucky they are to have a girl like Sasha."
+                "She'd practically bend over backwards to please her customers!"
+            else:
+                $ sasha.flags.strapon_known = True
+                "I must have passed the skill check when it comes to my ninja powers."
+                "Because I manage to open the door and sneak through without being heard."
+                "The two female voices keep right on yelling at each other as I sneak closer."
+                "Positioning myself behind a convenient pile of boxes, I crane my neck to see them."
+                "And when I finally do, I have to stifle a cry of sheer amazement."
+                "I don't know what I'd been expecting to find back here."
+                "But I know it wasn't Sasha standing there naked."
+                "Well, naked save for a pretty impressive strap-on around her waist!"
+                "And I certainly wasn't prepared for the second girl to be taking it up the ass!"
+                "I lean in closer, trying to get a better look at the other woman involved."
+                "It's...it's Palla!"
+                "She's on her hands and knees."
+                "She's totally naked."
+                show fashion doggy pleasure with fade
+                "And she's being fucked up the ass by Sasha!"
+                "As I listen, what I heard through the door begins to make more sense."
+                palla.say "Urgh..."
+                show fashion doggy -pleasure
+                palla.say "Harder, you minimum-wage whore!"
+                palla.say "Fuck me HARDER - or I'm going to get you FUCKING FIRED!"
+                show fashion doggy pleasure
+                sasha.say "Hah..."
+                sasha.say "That gets you wet, doesn't it?"
+                sasha.say "You entitled, spoilt little bitch!"
+                sasha.say "You get off on treating people like SHIT!"
+                show fashion doggy close
+                "Whoa...this is pretty intense stuff!"
+                "Normally you'd have to pay good money to watch something like this."
+                "But I'm getting a front-row seat to watch the entire show."
+                show fashion doggy -close
+                "Is this what they mean by customer service?"
+                "If so, then it's no wonder Sasha's so popular!"
+                "I watch for a few more seconds, but then a thought occurs to me."
+                "Should I keep quiet back here and just see how this all plays out?"
+                "Or should I take a gamble and see if this is a public affair?"
+                menu:
+                    "Keep quiet and watch":
+                        "I've done pretty well to sneak in here without being caught."
+                        "So maybe I shouldn't push my luck any further, just in case it runs out."
+                        "With that in mind, I hunker down behind the boxes and keep watching."
+                        "And it doesn't take long for my patience to be rewarded either."
+                        show fashion doggy close
+                        "Sasha's pounding away on Palla like she means it."
+                        "I swear I can see all the suppressed rage of a retail worker in her thrusts."
+                        "Every minute of the day she's spent dealing with boring tasks and idiot customers."
+                        show fashion doggy -close
+                        "All of it's going into the effort she's making to fuck Palla's ass."
+                        sasha.say "How does that feel, Madam?"
+                        sasha.say "Does it fit, huh?"
+                        sasha.say "Is there enough room with your head already jammed up there?!?"
+                        "For a moment I don't think she's going to get an answer out of Palla."
+                        show fashion doggy ahegao close
+                        "The other girl seems to busy moaning and groaning as her ass is pounded."
+                        "But Palla's the other side of the coin to Sasha's exploited retail drone."
+                        "What Palla personifies is every stuck-up, entitled cow that ever walked into a store."
+                        "Every unreasonable customer that looked down at the staff and demanded to see the manager."
+                        palla.say "Can't you fuck me any harder than that?"
+                        palla.say "Seriously, you worthless flake!"
+                        palla.say "This is NOT how to service a customer!"
+                        show fashion doggy normal -close
+                        sasha.say "Oh yeah?!?"
+                        sasha.say "Then why don't you show me?"
+                        sasha.say "Put your money where your nasty mouth is!"
+                        "Palla instantly rises to the challenge."
+                        "She pulls herself off the dildo with an amusing pop."
+                        "And then she rounds on Sasha, still on her knees."
+                        palla.say "Urgh..."
+                        palla.say "Your pussy smells as cheap as it looks!"
+                        palla.say "I bet you taste of rotten junk food!"
+                        sasha.say "See for yourself, bitch!"
+                        show fashion licking with fade
+                        "With that, Sasha pushes Palla's face into her pussy."
+                        "Instantly, Palla begins to lick at Sasha's lips as if her life depends on it."
+                        show fashion licking up pleasure
+                        "Sasha moans with pleasure, fingering her own nipples as she does so."
+                        "For all of the insults the pair have traded, they seems to be getting off pretty well."
+                        show fashion licking down
+                        "Sasha's panting like a dog on heat, and Palla's eating her out like she's starving!"
+                        "One of them has her face buried in the other's pussy."
+                        show fashion licking up
+                        "And the one being liked out is losing the power of speech."
+                        "But somehow that still doesn't stop them trying to trade insults."
+                        show fashion licking down
+                        "I have to stifle a laugh as I hear Sasha and Palla mumbling away to each other."
+                        "I can't make out what they're saying, so it just sounds utterly ridiculous!"
+                        show fashion licking middle climax squirt
+                        "It's only when I see signs of Sasha being about to come that I snap back to reality."
+                        "I really shouldn't be anywhere near here once those two are done!"
+                        "Using my sneaking skills again, I retrace my steps backwards."
+                        hide fashion with fade
+                        "And as soon as I'm on the other side of the door, I make a run for it."
+                        "The image of what I just saw replaying in my head."
+                        "That and the sound of all those insults they traded in my ears too!"
+                        "Say what you want about Sasha - she sure worked hard for the reputation she has with her customers!"
+                    "Get involved":
+                        "I can't just sit back and watch all of this."
+                        "Not without at least trying to get involved."
+                        "I mean, how often does a chance like this present itself?"
+                        "So I stand up slowly and make a point of coughing loudly."
+                        "Both Sasha and Palla stop dead, neither of them moving or seeming to breathe."
+                        "Suddenly the room is so silent that you could actually hear a pin drop."
+                        mike.say "Ahem..."
+                        mike.say "Ladies..."
+                        if hero.charm < 60:
+                            "Before I can say another word, Palla lets out an ear-piercing scream."
+                            "Sasha seems shocked too, but her expression soon turns into one of murderous rage."
+                            "In fact, it's so scary that I almost miss the sound of the dildo popping out of Palla's ass!"
+                            hide fashion
+                            show palla naked blush at left5, vshake
+                            show sasha strapon surprised at right5
+                            palla.say "What the hell?!?"
+                            show palla angry
+                            palla.say "I thought you said there was nobody else in the store?!?"
+                            show sasha vangry
+                            sasha.say "There wasn't - I checked!"
+                            sasha.say "And there soon won't be again."
+                            show fx anger at right5
+                            sasha.say "Because this limp-dick is leaving - NOW!"
+                            hide fx
+                            "I hold my hands up in a gesture of surrender."
+                            "And I instinctively back away from Sasha as I do so."
+                            mike.say "Okay, okay!"
+                            mike.say "I'm gone!"
+                            hide palla
+                            hide sasha
+                            "I turn and literally run through the door to the store."
+                            "Say what you want about Sasha - she sure worked hard for the reputation she has with her customers!"
+                        else:
+                            mike.say "It appears you're having a dispute of a professional nature."
+                            show fashion doggy normal
+                            mike.say "So perhaps what you need is a neutral, third party to arbitrate?"
+                            mike.say "And might I offer myself to serve in just such a capacity?"
+                            "I add what I hope is a roguish smile as my pitch comes to an end."
+                            "For a moment, neither of the girls says a single word."
+                            "They just stare at me in stunned silence."
+                            "And all the while I try to ignore the fact that the dildo is still in a certain hole the whole time."
+                            "But then Palla looks around to Sasha and a moment of silent communication seems to occur."
+                            sasha.say "I...I guess we could use a hand..."
+                            sasha.say "I was just trying to...satisfy this difficult customer!"
+                            palla.say "I'm not apologising for being hard to please."
+                            palla.say "After all, I DO have standards to maintain!"
+                            "I take a step forwards, walking around the boxes between us."
+                            "And I'm unzipping my flies as I do so."
+                            "But I'm also praying that I've read the situation correctly too!"
+                            mike.say "My assessment would be that you're doing fine at that end."
+                            "I point to where Sasha is standing, with the strap-on inside of Palla."
+                            show fashion doggy mike
+                            mike.say "But there needs to be more done over here."
+                            "I use my now erect cock to point towards Palla's open mouth."
+                            mike.say "Maybe this would help?"
+                            show fashion doggy -mike bj
+                            "Without hesitating, I shove my cock into between Palla's lips."
+                            "Instantly her eyes go wide with surprise."
+                            "But they take on a more submissive, satisfied glaze."
+                            "And Palla begins to lick and suck without any need to be prompted."
+                            "I guess it's like when you put a toffee in some people's mouth."
+                            "They just can't help chewing!"
+                            "Sasha soon picks up where she left off, thrusting into Palla."
+                            "Which means that she's being worked from both ends at once."
+                            "The sight of Palla sucking my cock seems to excite Sasha."
+                            "And she redoubles her efforts, making Palla whimper in response."
+                            show fashion doggy bj pleasure close
+                            "This in turn ensures that Palla works even harder to please me."
+                            "She has my cock deep in her throat, head moving back and forth."
+                            "It's like an unbroken chain, one person pleasures another."
+                            "That turns on the next person and they try that much harder too."
+                            "And before we know it, it's almost too much to handle."
+                            "I can feel myself cumming, and so I have to decide what happens next..."
+                            menu:
+                                "Swallow":
+                                    "I keep my cock firmly in Palla's mouth as I'm losing it."
+                                    show fashion doggy bj cuminside with hpunch
+                                    "This means that it hits the back of her throat a moment later."
+                                    "She coughs and gags, but somehow manages to swallow it down."
+                                    show fashion doggy -bj cum cumonpalla mouth
+                                "Facial":
+                                    show fashion doggy -bj mike
+                                    "I take a step backwards, pulling my cock out of Palla's mouth."
+                                    "She gags and coughs a little, but that's all she has time for."
+                                    show fashion doggy cumshot ahegao with hpunch
+                                    "Because I shoot my load into her face a moment later."
+                                    show fashion doggy -cumshot cum cumonpalla facial
+                                    "Palla gasps in surprise as the streamers of hot, sticky cum paint her face."
+                            show fashion doggy mike -cuminside cum ahegao
+                            "While Palla's still gasping from aftermath of sucking my cock, Sasha pulls out too."
+                            "The strap-on pops out of Palla's ass with a comical sound."
+                            "And she moans at the sensation, settling onto her haunches."
+                            mike.say "Well, it looks like we managed to satisfy the customer's complaint."
+                            mike.say "Because she's stopped making her demands, you see?"
+                            "Sasha nods, a satisfied smile spreading across her face."
+                            "Palla, on the other hand, looks up at us with an uncertain expression."
+                            mike.say "Perhaps it's time the customer addressed your issues?"
+                            mike.say "She could put her mouth to good use again?"
+                            "Palla seems to understand what I'm getting at, as she nods eagerly."
+                            show fashion licking with fade
+                            "A moment later, she practically lunges for Sasha's exposed pussy."
+                            "Sasha gasps in surprise and arousal as Palla's tongue darts between her lips."
+                            show fashion licking pleasure up
+                            "Her eyes roll back into her head, and I'm worried that she might fall over any moment!"
+                            "That's why I step in to help, taking a firm hold of Sasha with both hands."
+                            show fashion licking mike down
+                            "I suppose it can't be helped that I miss my mark and end up holding onto her breasts."
+                            "But I just have to make the best of the situation, caressing them eagerly."
+                            show fashion licking up
+                            "I feel Sasha's nipples stiffen between my fingers as I play with them."
+                            "And she moans, leaning in closer to kiss me full on the lips."
+                            show fashion licking down
+                            "Sasha's tongue slips straight into my mouth like a lustful snake."
+                            "And I wonder if this is what she's feeling in her pussy right now."
+                            show fashion licking up
+                            "She still moans while she kisses me, almost mewling with pleasure."
+                            "Suddenly, Sasha starts to twitch and wriggle in my grasp."
+                            show fashion licking down
+                            "Her moans become sharp yelps as she begins to cum too."
+                            "But none of that stops Palla for as much as a second."
+                            show fashion licking up
+                            "She keeps right on exploring Sasha's pussy with her tongue."
+                            "And she seems to be going deeper still, even as Sasha loses it."
+                            show fashion licking middle squirt
+                            "It's only when Sasha almost collapses into my arms that Palla actually stops."
+                            "And then all I can hear is the sound of us all panting for breath."
+                            "Nobody speaks as we clean up and begin to get dressed."
+                            "It seems that all of this is going to be one of those unspoken secrets."
+                            "The kind of thing we can't speak about to anyone that wasn't involved."
+                            "It only occurs to me later to wonder about something."
+                            "When I've left the staff room and stand in the store."
+                            "Only then do I start to wonder if the shop had CCTV in the back room..."
+    return
+
+#Band studio fivesome
+label band_studio_fivesome_repeat:
+    scene bg studio with fade
+    show anna at mostleft4
+    show amy at left4
+    show kleio at right4
+    show sasha at mostright4
+    mike.say "Hey, I was just thinking, what do you say we skip practice for something else tonight?"
+    anna.say "Oh? And what did you have in mind then?"
+    show anna blush
+    show kleio happy
+    kleio.say "Come on Anna, isn't it obvious?"
+    show sasha joke
+    sasha.say "Well, I'm sure it wouldn't kill us to skip practice just this once..."
+    show sasha flirt
+    show kleio seductive
+    kleio.say "No time to waste then!"
+    "And with that, we start pulling off our clothes."
+    scene bg black
+    show fivesome amyannakleiosasha noanna nokleiosasha
+    with fade
+    "I grab the girl closest to me, which is Amy as it turns out."
+    "Hands under her ass, I carry her over to the nearest speaker."
+    "Then I deposit her on top of it."
+    "Amy obliges by wrapping her ample thighs around me."
+    "But she takes me by surprise, pulling me close with unexpected strength."
+    show fivesome amyannakleiosasha -nokleiosasha
+    "I don't have time to make a sound before I'm pressed up against her."
+    "Again, Amy clamps her lips over mine and thrusts her tongue in there."
+    "At the same time, I feel the urge to do a similar thing to her."
+    "So I pull her towards me as I thrust myself forwards."
+    show fivesome amyannakleiosasha -noanna
+    "There's nowhere else for my now extremely hard cock to go."
+    "And Amy moans as I rub the head against the lips of her pussy."
+    show fivesome amyannakleiosasha vaginal at startle(0.05,-10)
+    "Soon enough they part, just like the lips of her mouth."
+    "As soon as they do, I begin to thrust with renewed strength."
+    show fivesome amyannakleiosasha at startle(0.05,-10)
+    "I must make it all the way into her in no more than two movements."
+    show fivesome amyannakleiosasha closed pleasure
+    "Amy keeps on kissing me the whole time, gasping and moaning around my tongue."
+    show fivesome amyannakleiosasha at startle(0.05,-10)
+    "And that only makes me all the more determined to pound her harder than ever."
+    "I can vaguely hear the others, making lewd comments and cheering us on."
+    show fivesome amyannakleiosasha at startle(0.05,-10)
+    "But Amy's the centre of my attention, consuming all of my energies."
+    "Her legs are wrapped around my waist, her buttocks cupped in my hands."
+    show fivesome amyannakleiosasha at startle(0.05,-10)
+    "And I know that I'm not going to be able to stop until we both cum."
+    show fivesome amyannakleiosasha opened pleasure
+    amy.say "Oh fuck..."
+    amy.say "I...I can't..."
+    show fivesome amyannakleiosasha ahegao creampie with vpunch
+    "I feel Amy start to lose it the moment before I do."
+    with vpunch
+    "She clings onto me as if her life depends on it, nails scraping my back."
+    with vpunch
+    "And she takes everything that I have to give before it's over."
+    "Slumping forwards onto me once I'm done, her body suddenly going limp."
+    scene bg black with fade
+    pause 0.3
+    return
+
+#Amy/Kleio park threesome
+label band_harem_amy_kleio_threesome_repeat:
+    scene bg pub with fade
+    "As I'm having a night out at the pub, I spot Amy and Kleio across the room."
+    "The girls are sitting in a booth, just chatting."
+    "I'm glad they managed to put their past differences aside and become friends again."
+    "More than friends, as it turns out."
+    show kleio normal at right
+    show amy normal at left
+    "I walk up to them, intending to say hello."
+    "As I do, they notice me and turn towards me."
+    show kleio happy
+    kleio.say "Hey, [hero.name]!"
+    mike.say "Evening, ladies."
+    show kleio talkative
+    "Kleio snorts at my greeting."
+    kleio.say "Ain't no ladies around here, Loverboy."
+    amy.say "Right. Pretty sure we've done plenty of things to disqualify us from that title."
+    show kleio normal
+    show amy flirt
+    amy.say "Pretty sure you were present for some of those things, [hero.name]."
+    mike.say "Only some? Now I'm intrigued."
+    mike.say "Tell me more."
+    show amy normal
+    show kleio happy
+    kleio.say "Hah! A lady never tells."
+    mike.say "And a gentleman doesn't ask, but I think we've firmly established there are neither present."
+    "This earns me a laugh, before they shuffle over to make room."
+    show kleio normal
+    kleio.say "Come on, [hero.name]. Join us."
+    mike.say "You sure?"
+    amy.say "Of course! Have a seat, order a drink!"
+    mike.say "Well in that case..."
+    "I take a seat across from the girls."
+    mike.say "Though it'd be a shame if I'm interrupting any further disqualification from ladyship that may or may not be going on."
+    "I wiggle my eyebrows in an exaggerated manner, earning another snort from Kleio and an eyeroll from Amy."
+    "But they smile all the same, so I figure I can't have done that badly."
+    kleio.say "Well, you know, the night is young."
+    show kleio seductive
+    kleio.say "Play your cards right and you just might be in for some disqualifying later."
+    show kleio normal
+    kleio.say "But first, you may need to get me some liquid courage!"
+    show amy surprised
+    "At Kleio's words, Amy lets out a dramatic gasp and holds her hand up to her forhead in an exaggerated gesture."
+    amy.say "Why, are you implying that the gentleman would ply us with drink in order to have his wicked way with us?"
+    show amy normal
+    show kleio happy
+    kleio.say "Hell yeah I am!"
+    "This time it's my turn to roll my eyes, but I settle down and order us drinks all the same." ##
+    scene bg pub with fade ##
+    "We spend some time together at the pub, just chatting and catching up."
+    show kleio seductive at right
+    show amy flirt at left
+    "As the evening progresses, the girls become increasingly flirty."
+    "Not just with me, as it turns out, as I catch them giving each other looks occasionally."
+    "With the pub winding down as patrons slowly leave to make their way home, they turn to me."
+    "Both with a look in their eyes reminiscent of a wolf studying a baby deer."
+    kleio.say "So [hero.name]..."
+    amy.say "Kleio and I've been thinking..."
+    kleio.say "That maybe it's time to get going..."
+    "I have a general idea of where this is going and can only swallow. Hard."
+    amy.say "Which isn't to say the night necessarily have to end..."
+    kleio.say "I'm sure we can think of something to fill the time."
+    show amy blush
+    amy.say "And I'm sure [hero.name] can think of something else to fill, right Kleio?"
+    "With that they smile at each other over their not-so-subtle innuendo."
+    "The kind that can only truly land with a moderate amount of alcohol involved."
+    kleio.say "If he can't, I can. I'm in the mood for some serious 'disqualifying'."
+    "And I can't get out of here fast enough, already anticipating what is about to happen."
+    call amy_kleio_park_threesome from _call_band_harem_amy_kleio_threesome_repeat
+    $ game.room = "street"
+    return
+
+#Waterpark Amy/Anna threesome
+label band_harem_amy_anna_threesome_repeat:
+    scene bg waterpark with fade
+    "Waiting for Amy and Anna doesn't take long."
+    "Maybe half an hour, just enough time to check out the attractions, watch an overconfident kid wipe out in the splash zone."
+    "And wonder for the tenth time if I looked like a dork standing around alone."
+    "Then I see them arrive together."
+    show anna swimsuit at center with easeinleft
+    show amy swimsuit at left with easeinleft
+    "Even though I've seen them both like this before, I still get caught off guard."
+    "Amy clearly cheated and got started without me, skin glistening with moisture and hair sticking to her shoulders."
+    "Anna's still dry, but shining from a layer of sunscreen. Different look, same result. Damn."
+    "I don't get much time to admire them however, as they spot me and walk towards me."
+    show amy happy
+    amy.say "There he is! Ready to go, or would you like to ogle a bit more first?"
+    "Well, she's got my number. Apparently I wasn't as subtle as I thought."
+    anna.say "Did you miss us, or are you just happy to see a couple of girls in swimsuits?"
+    mike.say "Little of column A, little of column B."
+    show anna evil
+    anna.say "So mostly the swimsuits."
+    mike.say "Look, I'm only human."
+    show amy normal
+    show anna normal
+    amy.say "Oh, let him have it, Anna. If I were in his shoes, I'd be staring too."
+    "She gestures between the two of them with a little flourish, like she's unveiling artwork."
+    show amy flirt
+    amy.say "I mean, just look at us."
+    show anna blush
+    "Anna rolls her eyes, but she's smiling and blushing just a bit. Amy catches it and throws me a wink."
+    show amy normal
+    show anna normal
+    mike.say "Ah, well, anyway. You guys ready to dive in? I scouted around a little while I waited. There's a new slide over that way."
+    mike.say "Big, shiny, quite possibly lethal. I want it."
+    "They both turn to follow my pointing finger. The slide looms in the distance like a great, plastic serpent."
+    show anna happy
+    anna.say "I'm in. But afterward, we're getting ice cream."
+    amy.say "And you're buying, obviously."
+    "I sigh with full dramatic flair, doing my best impression of a wounded martyr."
+    "My suffering is met only with laughter."
+    "Still, truth be told, I'd pay a lot more than the price of two cones to spend the day like this."
+    scene bg black with dissolve
+    "We spend a few hours doing what you do in the park. Riding the slides, relaxing in the pool..."
+    "And of course, eating the promised ice cream. The fact that I'm paying for it is taken full advantage of."
+    "I would've marvelled more at the sheer volume they manage to eat, were I not so distracted by the outright dirty treatment their banana split received."
+    "If they were participating in a most obscene banana-eating competition I doubt they could've done a better job."
+    "Eventually the day comes to an end, however, and we split up for our respective showers to wash away the chlorine."
+    call amy_anna_waterpark_threesome from _call_band_harem_amy_anna_threesome_repeat
+    return
+
+#Amy/Sasha Amusement park threesome (appointment setup)
+label band_harem_amy_sasha_threesome_arrange_repeat:
+    $ other_name = Person.find("amy" if active_girl.id == "sasha" else "sasha").name
+    
+    $ renpy.show(f"{active_girl.id} normal")
+    mike.say "Hey [active_girl.name]. Do you want to go with me and [other_name] to the amusement park?"
+    $ renpy.show(f"{active_girl.id} happy")
+    active_girl.say "Sure! How about tomorrow afternoon?"
+    menu:
+        "Tomorrow is good":
+            mike.say "Sounds good, see you then."
+            active_girl.say "Great, I'll give [other_name] a call to let her know."
+            $ hero.calendar.add(game.days_played + 1, LabelAppointment(14, ["amy", "sasha"], "Amusement park (Amy,Sasha)", "band_harem_amy_sasha_threesome_repeat", "missed_band_harem_amy_sasha_threesome_repeat"))
+        "Cancel":
+            mike.say "Sorry, tomorrow is no good for me."
+            $ renpy.show(f"{active_girl.id} normal")
+            active_girl.say "Oh, okay. Maybe some other time then."
+    return
+
+#Amusement park Amy/Sasha threesome
+label band_harem_amy_sasha_threesome_repeat:
+    "TODO: Scene intro here."
+    menu:
+        "Continue the date with Sasha":
+            "TODO: Scene for ignoring Amy here."
+        "Invite Amy to join":
+            "TODO: Scene for inviting Amy here."
+            call band_harem_amy_ferris_wheel_threesome from _call_band_harem_amy_sasha_threesome_repeat
+            $ game.room = "street"
+            $ game.pass_time(1)
+            $ hero.replace_activity()
+    return
+
+#Amusement park Amy/Sasha threesome (missed appointment)
+label missed_band_harem_amy_sasha_threesome_repeat:
+    "Shit I missed my date with Amy and Sasha."
+    return
+
+#Harmony nun cosplay
+label harmony_nun_cosplay:
+    #Ugly workaround to ensure "pure" nun outfit
+    $ tmp_purity = harmony.purity.val
+    $ harmony.purity.val = 100 ##
+    scene bg church with fade ##
+    show harmony normal
+    harmony.say "Hello, [hero.name]."
+    mike.say "Hey, Harmony."
+    harmony.say "Listen, I just had an the most wicked idea..."
+    harmony.say "And I was wondering if perhaps you would be interested in a bit of roleplaying."
+    mike.say "Sure, what did you have in mind?"
+    "Somehow I doubt she's talking about Dungeons & Dragons, but I'm intrigued nontheless."
+    show harmony happy
+    harmony.say "Great! You wait right here, I'll just be a moment."
+    show harmony blush
+    harmony.say "And I promise I'll make it worth your while."
+    hide harmony with dissolve
+    "Without another word, she turns around and hurries further into the church."
+    "Leaving me standing there, wondering what to do next."
+    scene bg church with fade
+    "I sit awkwardly waiting for Harmony to return."
+    "The church is empty at this time of day, the Sunday service over."
+    "I glance at my watch impatiently."
+    "Ten minutes have passed since Harmony disappeared, and I'm starting to wonder if I should go look for her."
+    "As I stand to do just that, a notice a woman in a nun's habit approaching."
+    show harmony normal nun at right with dissolve
+    mike.say "Harmony?"
+    show harmony normal nun at center with ease
+    "The shape of her body is hard to mistake for anyone else, and as she approaches, my suspicion is confirmed."
+    harmony.say "Hello, sir. I wasn't expecting to find anyone else here at this time of day."
+    harmony.say "I'm afraid that the service is already done for the day."
+    "Harmony is clear dedicated to the bit, so I decide to play along."
+    mike.say "That's quite alright, I like to come here sometimes anyway."
+    show harmony happy
+    harmony.say "We are always open to anyone of course."
+    harmony.say "I am Harmony, by the way."
+    show harmony surprised
+    "She lets out a light gasp as if she forgot something important."
+    harmony.say "That is Sister Harmony, of course."
+    show harmony normal
+    harmony.say "I sometimes forget, I'm still so very new at this."
+    mike.say "So you only recently joined the order?"
+    harmony.say "Oh yes, sir. Very recently. I'm still settling in."
+    mike.say "And how is that going for you?"
+    show harmony sad
+    harmony.say "It's... difficult at times. There are so many rules. They expect a lot."
+    harmony.say "But it will be worth it. Is worth it. Yes."
+    "She sounds like she's trying harder to convince herself than me."
+    mike.say "Sounds to me like maybe you don't really want to be a nun."
+    show harmony surprised
+    harmony.say "Oh, but you don't understand, sir! I must!"
+    harmony.say "I used to..."
+    show harmony sad
+    "Her eyes drop to the floor as her expression morphs into one of dramatic, grealy exaggerated sorrow."
+    harmony.say "...be a bad girl."
+    mike.say "How were you a bad girl?"
+    harmony.say "All sorts of ways. I did naughty things."
+    harmony.say "Very naughty things. With boys."
+    mike.say "What did you do with them?"
+    show harmony blush
+    harmony.say "Oh sir, you shouldn't be asking such things!"
+    harmony.say "It's wrong!"
+    "She delivers her line in a stage whisper, but the twinkle in her eyes tells a very different story."
+    harmony.say "Why, just thinking about it now makes me want to..."
+    "She trails off, then simply grabs my hand and drags me deeper into the church."
+    hide harmony
+    show harmony sad close nun with fade
+    harmony.say "Oh..."
+    harmony.say "Oh, sir..."
+    "Her earlier bravado seems to have vanished."
+    harmony.say "We shouldn't be doing this!"
+    harmony.say "It's so wicked of you to tempt me!"
+    "Yet she doesn't stop touching me."
+    mike.say "You're going to be a nun, Harmony."
+    mike.say "So you need something to atone for, right?"
+    hide harmony
+    show harmony kiss nun
+    with fade
+    "Harmony gasps even more as I spin her around and wrap my arms around her."
+    "I squeeze and caress her body through her habit, making her moan with pleasure."
+    "And then I hastily hitch up her skirts, exposing her large, round ass."
+    "I use one hand to open my flies and the other to yank down Harmony's panties."
+    show harmony missionary church mike nun with dissolve
+    harmony.say "Mmm..."
+    harmony.say "Oh, you shouldn't..."
+    harmony.say "I should make you stop..."
+    harmony.say "But...I've missed this SO much!"
+    "I grab Harmony by the haunches, loving how her full figure feels."
+    "And I don't even hesitate to answer her worries and fears."
+    "Because I know what we both want without saying a word."
+    "One firm thrust sends the head of my cock sliding over Harmony's lips."
+    show harmony missionary orgasm
+    "She whimpers at the sensation, then a moment later her gasps and moans."
+    show harmony missionary vaginal
+    "And that's because her pussy yields to my efforts and I inch inside her."
+    show harmony missionary normal
+    "Harmony looks back over her shoulder at me, nodding eagerly."
+    "I don't know how much time we have, or if we might be discovered."
+    show harmony missionary orgasm speed
+    "So I waste no time on beginning to thrust in and out of her."
+    "Harmony keeps on nodding, every sensation she feels written on her face."
+    "For my part, I go at it like a man living his last day on earth."
+    "I want this to be something that I'll remember for a long time to come."
+    "And I also want to leave Harmony aching for me too!"
+    show harmony missionary ahegao
+    "But from the look on her face, that's already happening."
+    "Harmony's eyes are rolling back into her head right now!"
+    "Her entire body is rocking back and forth as I pound her."
+    "And the sound of my thighs slapping into hers is pretty loud!"
+    show harmony missionary orgasm
+    harmony.say "Oh yes..."
+    harmony.say "Oh god...yes..."
+    harmony.say "Jesus Christ...I'm going to cum!"
+    harmony.say "I love you...I love you so much!"
+    "Fucking hell - I'm doing it with a blaspheming nun!"
+    "The thought of that and the feeling of being inside Harmony is too much."
+    show harmony missionary ahegao creampie with hpunch
+    "The moment that she starts to cum, I feel myself dragged along with her."
+    with hpunch
+    "Harmony wriggles and writhes on my cock, squealing as I fill her up."
+    show harmony missionary orgasm with hpunch
+    "Then she slowly slides herself off me, leaning against my chest for support."
+    hide harmony
+    show harmony nun
+    with fade
+    "Harmony pulls up her panties and makes herself look presentable."
+    show harmony happy ##    
+    harmony.say "Well, [hero.name], that was fun." ##
+    "Apparently the curtain has fallen on the performance for the day."
+    "I can only nod in reply, not entirely trusting my voice yet."
+    show harmony normal
+    harmony.say "I can't believe that could've been me for real."
+    harmony.say "Though if I had you to 'rescue' me like that, maybe it would've been worth it."
+    "I can only agree, though Harmony sold it pretty well as it is."
+    "Perhaps she has missed her calling as an actress."
+    "It's a shame acting skills is not particularly highly sought-after in adult entertainment today."
+    "She could've made a mint."
+    "Especially if she kept that outfit."
+    harmony.say "But now I've got to get out of this thing. Somehow."
+    harmony.say "Just getting into it was an adventure. Sorry if I left you waiting."
+    "Well worth it, in my opinion."
+    harmony.say "I'm glad I don't have to wear this all day!"
+    harmony.say "See you around, [hero.name]!"
+    hide harmony with dissolve
+    "And with a smile and a wink, she turns around and leaves, done with me for now."
+    mike.say "Sure. Later, Harmony."
+    "I wonder if I'm supposed to feel used."
+    "But frankly, I can't bring myself to care one way or another."
+    scene bg black with fade
+    pause 0.2 ##    
+    $ harmony.purity.val = tmp_purity ##
+    return
+
+#Audrey/Sasha jealous threesome (appointment setup)
+label sasha_audrey_jealous_threesome_arrange_repeat:
+    $ other_name = Person.find("audrey" if active_girl.id == "audrey" else "sasha").name ##
+    $ renpy.show(f"{active_girl.id} normal") ##
+    mike.say "Hey [active_girl.name]. Would you like to get together with [other_name] again?"
+    $ renpy.show(f"{active_girl.id} happy")
+    active_girl.say "Sure! How about this Saturday at 2PM?"
+    menu:
+        "It's a date":
+            $ renpy.show(f"{active_girl.id} normal")
+            active_girl.say "Great, I'll give her a call and set it up."
+            $ hero.calendar.add(game.calendar.get_next_day_of_week("saturday"), LabelAppointment(14, ["audrey", "sasha"], "Threesome (Audrey,Sasha)", "jealous_threesome", "missed_jealous_threesome"))
+        "Cancel":
+            mike.say "Unfortunately, I got plans then. Some other time?"
+            $ renpy.show(f"{active_girl.id} normal")
+            active_girl.say "Okay, let me know when you're free."
+    return
+
+#Amy electronics store sex
+label amy_electronics_store_sex_repeat:
+    scene bg electronic with fade
+    "It's getting towards closing time, and that usually means the electronics store is pretty quiet."
+    "I see Amy restocking some shelves, and she turns towards me as I walk up to her."
+    show amy teaser work at center with dissolve
+    "Amy" "Hey, [hero.name]!"
+    "Amy" "Great to see you again!"
+    show amy teaser
+    "We're practically alone, the only other person I can see in the entire store is Shawn as he disappears into the backroom."
+    mike.say "It's great to see you too, Amy!"
+    mike.say "You're looking great too!"
+    "And I really mean that."
+    show amy teaser flirt
+    "Amy" "Aww..."
+    "Amy" "Thanks, [hero.name]!"
+    "Amy grins at me as she twirls her blue hair in one hand."
+    "She's leaning against a basket full of discounted games."
+    "And her head is tilted towards me."
+    "Amy" "You too, by the way!"
+    "Amy" "You're looking good, I mean..."
+    "I look down at myself, more than a little surprised."
+    mike.say "I do?"
+    mike.say "Oh...you really think so?"
+    "Amy nods and lets out a cute little chuckle."
+    "Amy" "Of course I do, [hero.name]!"
+    "Amy" "Don't you know how to take a compliment?"
+    show amy teaser angry
+    "Amy" "Anyway, you're a lot more fun than Shawn's being right now!"
+    mike.say "Huh?"
+    mike.say "Is he working you too hard or something?"
+    "Amy casts a glance at the door to backroom, as if she's afraid of Shawn reappearing."
+    "But when he doesn't show up at the mere mention of his name, she seems satisfied."
+    "Amy" "Urgh..."
+    show amy teaser normal
+    "Amy" "Nevermind him."
+    show amy teaser work flirt at center, zoomAt(1.5,(640,1040))
+    "At the same time she reaches out and caresses my cheek."
+    "Amy" "You see...there's another guy I like!"
+    "Amy" "And he's WAY hotter than Shawn..."
+    "She glances over my shoulder towards the exit."
+    "Amy" "Hold that thought."
+    hide amy with easeoutleft
+    "She rushes off towards the front, leaving me standing there a bit nonplussed."
+    "Before I can decide on a course of action however, she's back."
+    show amy teaser work at center with easeinleft
+    "Amy" "Now, where were we?"
+    show amy teaser work flirt at center, zoomAt(1.5,(640,1040))
+    "Amy" "Oh right."
+    show amy kiss teaser with dissolve
+    "My eyes go wide as Amy leans forward and puts her lips against mine."
+    "And her tongue slips into my mouth before I even know what's happening!"
+    "But it's not like this is an unpleasant surprise, and I soon recover."
+    "Then I'm returning the kiss with as much passion as Amy is able to handle."
+    hide amy
+    show amy teaser work blush at center, zoomAt(1.5,(640,1040))
+    with dissolve
+    "In the end, I'm a little disappointed when it comes to an end."
+    "But the mischievous grin on Amy's face makes up for that disappointment."
+    "Amy" "Mmm..."
+    "Amy" "I've been waiting to do that for SO long!"
+    "Amy" "But you know what - I want more!"
+    mike.say "Right here? In the middle of the store?"
+    "Amy" "Sure, why not?"
+    mike.say "Well, uh..."
+    "It's about now that I realise Amy's stroking me below the waist."
+    "Specifically she's rubbing my cock through my pants!"
+    mike.say "Y...you're serious, Amy?"
+    mike.say "You want to get it on?"
+    mike.say "Here and now?!?"
+    "I glance around the shop."
+    mike.say "What if someone walks in on us?"
+    mike.say "What if Shawn catches us?"
+    show amy teaser flirt
+    "Amy" "Don't worry, [hero.name]."
+    "Amy" "I closed the shutters before I came over here."
+    "Amy" "Nobody's getting in and Shawn'll be too busy to bother us."
+    show amy teaser blush
+    "I glance at Amy, realising that she must have planned this from the start."
+    "Why else would she have closed the shutters and ushered Shawn off like that?"
+    mike.say "You're sure, Amy?"
+    mike.say "Because I REALLY want to take you up on the offer!"
+    "Amy nods and giggles, clearly delighted to have caught me in her trap."
+    show amy teaser flirt
+    "Amy" "I promise, [hero.name]."
+    "Amy" "It'll be just you and me - having fun!"
+    "I look away from Amy for a moment, turning my head towards the back of the shop."
+    "But then I look back at her, and I know what my answer is going to be."
+    mike.say "I can't say no, Amy."
+    mike.say "In fact, you've been on my mind ever since I first saw you!"
+    "Amy's grin tells me all that I need to know."
+    "She looks delighted by my admission that I like her."
+    "And now she seems all the more determined to have her way with me too!"
+    "Amy" "I kind of have a fantasy, [hero.name]..."
+    "Amy" "About being fucked in the store by a customer."
+    "Amy" "You see I imagine I'm bending over...like this."
+    "Amy turns and leans over the basket in front of her."
+    "And she's sure to stick her ass out towards me as she does so."
+    "Amy" "The guy keeps on asking me to reach for stuff."
+    "Amy" "Stuff right at the back of the basket."
+    "Amy" "So I have to stretch, like this..."
+    "I watch as Amy reaches for the back of the basket."
+    "She's already standing on her tip-toes."
+    "And her skirt is riding up dangerously too!"
+    "Amy" "Then you know what the perv does?"
+    "Amy" "He lifts up my skirt!"
+    "Suddenly it dawns on me what Amy's doing."
+    "She's not just showing me her fantasy."
+    "She's trying to draw me into it, to get me role playing!"
+    hide amy
+    show amy fuck electronic with fade
+    "I step up behind her, pushing my groin into her ass."
+    "Amy's pushed forwards, but she giggles and nods all the same."
+    "And her laughter becomes even more eager when I lift up her skirt."
+    "Amy" "Yeah, [hero.name], just like that!"
+    "Amy" "Then the creep pulls down my panties, can you believe that?!?"
+    "I'm nodding even as I hook my fingers into the elastic of Amy's knickers."
+    "And then I pull them down, exposing the pale cheeks of her backside."
+    "Amy" "Can you guess what he does next?"
+    "As Amy asks the question, I'm already unzipping my flies."
+    "She seems to hear the sound, giggling again."
+    "Amy" "Yeah, that's right!"
+    "Amy" "He gets his cock out."
+    "Amy" "And then he sticks it in me!"
+    show amy fuck electronic insert
+    "Amy's got me pretty aroused by now, as you can probably imagine."
+    "And my cock's as hard as rock at the mere thought of fucking her."
+    "There's nothing to stop me from getting what I want."
+    "And giving Amy exactly what she wants too!"
+    menu:
+        "Fuck her pussy":
+            "I hastily take hold of Amy's haunches, gripping them tightly."
+            "She almost purrs at the sensation, pushing her ass harder against me."
+            "I still feel like we might get caught at any moment."
+            "So I don't waste any time in getting down to it."
+            "Luckily for me, I soon discover that Amy's more then ready for it."
+            "The head of my cock slides along the lips of her pussy."
+            "And that's because she's already slick and slippery down there."
+            "Amy must have been getting wet almost from the moment she saw me!"
+            "Amy" "Oh god..."
+            "Amy" "I NEED this..."
+            show amy fuck electronic insert vaginal
+            "It doesn't take much for my cock to start inching into Amy."
+            "She moans and sighs as it enters her, clearly loving every moment."
+            "Amy" "Mmm..."
+            "Amy" "Oh fuck, [hero.name]..."
+            "Amy" "I never thought you'd be so BIG!"
+            "And I never thought I'd be fucking Amy like this!"
+            "I'm already picking up speed, thrusting in and out of her."
+            "In fact, I'm almost lifting her off the ground!"
+            "The basket rattles underneath Amy as I furiously pound her."
+            "She feels so good around my cock, I want this to last longer."
+            "Trying to think of something to prolong the experience, I glance around the store."
+            "And that's when I see something in the doorway to the backroom."
+            mike.say "Ah..."
+            mike.say "Amy..."
+            mike.say "Shawn's...watching!"
+            "Amy" "Ah, fuck him, [hero.name]!"
+            "Amy" "Who the fuck cares?"
+            "Well, I might, for one!"
+            "I can't say I like the idea of Shawn watching me fuck Amy!"
+            "But then I'm already balls deep in her by now."
+            "And I don't feel like stopping to have it out with him."
+            "Because I'm sure that'd be the end of what we're doing right now."
+            "That's why I give a silent nod and redouble my efforts."
+            "And Amy seems to instantly appreciate the work I'm putting in."
+            "Amy" "Oh yeah..."
+            "Amy" "That's more like it!"
+            "I'm so excited at the chance to fuck Amy like this."
+            "And at the same time I'm on edge thanks to the knowledge we're being watched."
+            "The combination of the two is what I blame for the thing that happens next."
+            "Which is me starting to cum!"
+            "I estimate I have no more than a few seconds to decide where this is going..."
+            menu:
+                "Cum inside":
+                    "Amy starts to squeal as I push as far into her as possible."
+                    show amy fuck electronic insert vaginal cum with hpunch
+                    "Then she begins to wail as I finally lose it and shoot my load."
+                    with hpunch
+                    "I don't hold anything back, letting her take everything I have to give."
+                    show amy fuck electronic insert vaginal creampie with hpunch
+                    "And it's a good job she's leaning over the basket while all of this is happening."
+                    "Because otherwise I'm pretty sure Amy would have collapsed into a heap on the floor by now!"
+                "Pull out":
+                    "Amy squeals as I pull my cock out of her pussy in one smooth motion."
+                    show amy fuck electronic -insert with hpunch
+                    "And then she begins to moan as I shoot my load over her ass."
+                    with hpunch
+                    "White lines of cum stripe her pale skin and soak into her skirt."
+                    with hpunch
+                    "And it's a good job she's leaning over the basket while all of this is happening."
+                    "Because otherwise I'm pretty sure Amy would have collapsed into a heap on the floor by now!"
+        "Fuck her ass":
+            "But then she never specifically said WHERE she wanted it, did she?"
+            "Amy" "Oh god..."
+            "Amy" "I NEED this..."
+            "I nod and smile, eager to get into it with Amy."
+            "But also because I have a surprise in mind for her."
+            "Aiming my cock higher than her pussy, I target her neat little ass."
+            "Amy" "Wha..."
+            "Amy" "What are you..."
+            "Amy" "Oh shit..."
+            show amy fuck electronic insert anal
+            "I push as hard as I dare, sinking the head of my cock into Amy's hole."
+            "It's tight and her muscles squeeze me the whole time, trying to keep me out."
+            "None of that stops me, and slowly my cock starts inching into Amy."
+            "She moans and sighs as it enters her, clearly loving every moment."
+            "Amy" "Mmm..."
+            "Amy" "Oh fuck, [hero.name]..."
+            "Amy" "I never thought you'd be so BIG!"
+            "And I never thought I'd be fucking Amy like this!"
+            "I'm already picking up speed, thrusting in and out of her."
+            "In fact, I'm almost lifting her off the ground!"
+            "The basket rattles underneath Amy as I furiously pound her."
+            "She feels so good around my cock, I want this to last longer."
+            "Trying to think of something to prolong the experience, I glance around the store."
+            "And that's when I see something in the doorway to the backroom."
+            mike.say "Ah..."
+            mike.say "Amy..."
+            mike.say "Shawn's...watching!"
+            "Amy" "Ah, fuck him, [hero.name]!"
+            "Amy" "Who the fuck cares?"
+            "Well, I might, for one!"
+            "I can't say I like the idea of Shawn watching me fuck Amy!"
+            "But then I'm already balls deep in her by now."
+            "And I don't feel like stopping to have it out with him."
+            "Because I'm sure that'd be the end of what we're doing right now."
+            "That's why I give a silent nod and redouble my efforts."
+            "And Amy seems to instantly appreciate the work I'm putting in."
+            "Amy" "Oh yeah..."
+            "Amy" "That's more like it!"
+            "I'm so excited at the chance to fuck Amy like this."
+            "And at the same time I'm on edge thanks to the knowledge we're being watched."
+            "The combination of the two is what I blame for the thing that happens next."
+            "Which is me starting to cum!"
+            "I estimate I have no more than a few seconds to decide where this is going..."
+            menu:
+                "Cum inside":
+                    "Amy starts to squeal as I push as far into her as possible."
+                    show amy fuck electronic insert anal cum with hpunch
+                    "Then she begins to wail as I finally lose it and shoot my load."
+                    with hpunch
+                    "I don't hold anything back, letting her take everything I have to give."
+                    show amy fuck electronic insert anal creampie with hpunch
+                    "And it's a good job she's leaning over the basket while all of this is happening."
+                    "Because otherwise I'm pretty sure Amy would have collapsed into a heap on the floor by now!"
+                "Pull out":
+                    "Amy squeals as I pull my cock out of her ass in one smooth motion."
+                    show amy fuck electronic -insert with hpunch
+                    "And then she begins to moan as I shoot my load over her buttocks."
+                    with hpunch
+                    "White lines of cum stripe her pale skin and soak into her skirt."
+                    with hpunch
+                    "And it's a good job she's leaning over the basket while all of this is happening."
+                    "Because otherwise I'm pretty sure Amy would have collapsed into a heap on the floor by now!"
+    "Almost as soon as she gets her breath back, Amy starts to pull up her panties."
+    hide amy
+    show amy teaser work blush at center, zoomAt(1.5,(640,1040))
+    with fade
+    "Sensing that I need to beat a hasty retreat, I stuff my cock back into my own pants."
+    "Then she hustles me towards the door, looking back over her shoulder the whole time."
+    "Amy half-opens the shutters and almost shoves me out of the store."
+    "But as she does so, she shouts after me."
+    show amy teaser flirt
+    "Amy" "That was some serious fun, [hero.name]!"
+    "Amy" "Call me, okay?"
+    "Amy puts her hand up to the side of her head to make the 'phone' sign."
+    scene bg mall1 with fade
+    "And then the shutters clatter down again, leaving me alone outside the store."
+    "I shrug and turn to start walking away."
+    "And I'm wondering what the hell Shawn must have made of all that."
+    "But I soon forget about him and start thinking about Amy instead."
+    "I wonder how long I should wait before I call her."
+    "And if we can get up to something like that when I do."
+    $ game.room = "mall1"
+    return
+
+#Lexi/Sasha club bathroom sex
+label lexi_sasha_club_sex_repeat:
+    call lexi_sasha_fuck from _call_lexi_sasha_club_sex_repeat
+    return
+
+#Ayesha/Hanna gym BJ
+label ayesha_hanna_gym_bj_repeat:
+    call sporty_harem_event_02 from _call_ayesha_hanna_gym_bj_repeat
+    return
+
+#Hanna gym sex doggy / masturbation+BJ
+label hanna_gym_sex_repeat:
+    $ target_label = False ##
+    menu: ##
+        "Shower blowjob" if "hanna_event_03" in DONE:
+            $ target_label = "hanna_gym_sex_bj_repeat"
+        "Gym doggystyle" if "hanna_event_10" in DONE:
+            $ target_label = "hanna_gym_sex_doggy_repeat"
+        #"Cancel":
+        #    pass
+    if target_label:
+        call expression target_label from _call_maidcafe_special_order_repeat
+    return
+    
+#Hanna gym sex doggy
+label hanna_gym_sex_doggy_repeat:
+    scene bg gym with fade
+    call hanna_event_10 from _call_hanna_gym_sex_doggy_repeat
+    scene bg black with fade
+    return
+
+#Hanna gym sex masturbation+BJ
+label hanna_gym_sex_bj_repeat:
+    scene bg gym with fade
+    "I spend some time in the gym, working out."
+    "By the end of my routine, I find the gym is almost empty as it's quickly approaching closing time."
+    "Hanna is still around, resetting and wiping down the machines in preparation for tomorrow."
+    "My workout done for the day, I leave for the locker room and showers."
+    scene samantha_showersex_bg at zoomAt(1.2, (-220,0)), blur(16), dark with dissolve
+    "There's nothing like a nice shower after a good, sweaty workout."
+    "The whole body gets reinvigorated, and I come out clean and ready to tackle the rest of the day."
+    "I let the water run for an extra long shower, enjoying not having to pay the water bill to feel the hot spray over my body."
+    "Luckily, the gym is pretty dead this time of day, so I get the whole locker room all to myself with no one questioning me."
+    "As I continue to appreciate my 'me' time, something makes me listen."
+    "There's a locker slam, and a shuffling of clothes. Heh, no problem."
+    "Probably just one of the regulars that I missed finishing up as I am."
+    "Girl" "A... ahh..."
+    "Wait. That's certainly not what you'd expect to hear from the men's locker room."
+    "Evidently there's a woman in here."
+    "I wrap the towel around my waist and poke my head out past the curtain."
+    show hanna mast with dissolve
+    "I smile slightly as I spot Hanna as the source of the sounds."
+    "I'd recognize that tanned body and golden hair anywhere."
+    hanna.say "Aah... [hero.name]."
+    "What's she doing?"
+    "She lifts up a piece of fabric, taking in a deep whiff and then shudders, letting out a long, sighing moan."
+    "Once again, she has my underwear!"
+    "She's sniffing my boxers and... and that's not all."
+    "She lowers her one hand down along her body."
+    "It still glistens with the sweat of her intense workout."
+    "I can see everything, from her amazing abs and her well-toned arms, down to her legs, spread apart, her sex quivering in desire."
+    "She pinches at her erect nipple, letting out a little gasp."
+    "She holds my trousers in her other hand, and shuffles the fabric around until she gets right where my dick would be."
+    show hanna mast b
+    hanna.say "Mmm fuck, that... that's some good smell."
+    "She whispers to herself, but the echo-filled room allows me to hear all."
+    hanna.say "But it doesn't cover up your musk, [hero.name]."
+    "A dreamy face fills her as she rolls her eyes back."
+    hanna.say "Oh... yes..."
+    "I take a few tentative steps out of the shower, tiptoeing my way to the bench, but hiding behind a series of lockers."
+    "She lays on her belly, draping the underwear over her face as a blush passes over her flushed face."
+    "It's a whole palette of interesting colors on those cheeks of hers, but she's not done yet."
+    "Her finger trails down lower on her body when she keeps talking."
+    hanna.say "Y... yeah... I didn't know how to tell you..."
+    "Her fingers start rubbing over her lips."
+    hanna.say "I'm a real fitness freak. I love everything... Everything about it!"
+    "She gasps as two fingers dip inside."
+    show hanna mast b wet
+    hanna.say "Ah, you like... you like that?"
+    "She gives me no chance to answer."
+    "Does she even know I noticed her?"
+    "No, obviously, she still thinks I'm in the shower."
+    "Is she... is she waiting for me to get out?"
+    hanna.say "Oooh... fuck me, [hero.name]."
+    "Her fingers push deeper inside of her."
+    "She rubs her clit with her palm and takes another long hit of my smell."
+    hanna.say "Th... that's right! I love it. Your smell, your taste, aaanh!"
+    "She lifts her ass upward, lifting up onto her toes as she cries out."
+    hanna.say "Yeah, come on...let's do it! It's the best exercise. Rougher, rougher!"
+    hanna.say "Burn those calories, build that muscle so you can pound me longer next time!"
+    "She squirms, biting her lip. I can't help myself but to keep watching."
+    "Obviously, she thinks I'm some kind of fitness god."
+    "With the rate she fingers herself, I start to get a little jealous with myself."
+    "She throws my trousers to the side and gropes around the ground blindly as she handfucks herself."
+    "I kneel down and grab my sweaty boxer shorts and toss them back closer to her."
+    "Her groping fingers grip at the fabric and she brings it up to her face."
+    hanna.say "Oh, fuck yes..."
+    "She hisses, and then just shoves the crotch right into her face."
+    hanna.say "Ooooh, fuck! That musk!"
+    "She laughs a little."
+    hanna.say "It's the greatest smell. Come on, [hero.name], fuck me like the animals we are."
+    hanna.say "This... this is what our bodies are for!"
+    show hanna mast wet squirt
+    "She rocks her hips wildly in a rhythm with those fingers, her gasps getting louder and louder."
+    "If I wanted to, I could let her know I'm here."
+    menu:
+        "Call out to Hanna":
+            mike.say "Hey, Hanna."
+            hide hanna
+            show hanna blush sport bottomless with easeinleft
+            "Hanna looks over towards me, blushing slightly."
+            hanna.say "Hello there yourself. I was wondering when you'd get involved."
+            hanna.say "I was getting worried you'd leave me hanging."
+            "Clearly she already knew I was there, putting on a show for me."
+            mike.say "Well, better late than never. Care to join me?"
+            hanna.say "Thought you'd never ask."
+            play sound  shower loop
+            "She slowly steps on in, pressing her body up against mine, water puddling up on her chest as she sighs out."
+            show hanna flirt -blush
+            hanna.say "I've been wanting to do this since our first rep."
+            hide hanna
+            show hanna bj a outfit
+            with fade
+            "Soon, she slides down along my body, painting my chest with her tanktop."
+            "The water spills out between and over her breasts, the white outfit getting heavy and transparent as it sticks to her body."
+            "It's almost as if she isn't wearing anything, but much, much hotter!"
+            "Her breasts run down over my cock."
+            show hanna bj b
+            "It springs free from between her breasts, quite ready for the attention now."
+            "As the water rolls down her face, she looks up to me with half-lidded, lustful eyes."
+            "She leans in, breathing with heated breaths over my skin."
+            show hanna bj suck
+            "The hunger in her eyes is real as she takes in my member."
+            "She hums, groaning louder than the spray of water as she puts her hands off of my thighs and over her tits."
+            "Her lips wraps around the head of my cock as she starts to bob up and down along my length, always looking up at me as she does it, seeking my approval, craving my satisfaction."
+            "The wet fabric wraps around my flesh. Honestly, I can't say I've ever felt something quite like it before."
+            show hanna bj a open
+            "The softness of her breasts mix with the rough stickiness of her top."
+            "I wince as it catches my skin a moment, but she laughs, pulling away from my length."
+            hanna.say "Haha... yeah, a stupid idea."
+            show hanna bj -outfit wet
+            "Blushing, she peels her shirt upward and above her head."
+            show hanna bj b
+            "As any red-blooded man would do, I take the opportunity and slide my dick on in between her tits until it pops out from her cleavage."
+            show hanna bj suck
+            show sexinserts head hanna zorder 1 at center, zoomAt(1,(720,810))
+            "Now basically wearing my cock, she wraps her lips around it again, never breaking her eye contact through that entire exchange."
+            "How long she goes without blinking, even in the shower, is crazy."
+            "Now that her nice big tits wrap around my dick, with no sticky shirt to mess with me, I get more bold, and thrust forward."
+            "She groans at the sudden increase in force, but takes it like a champ, bobbing her head over and over in the repetitive motions that only a fitness nut could truly appreciate."
+            "Like I'm some kind of weights, she keeps up her tit reps."
+            "She does give her body quite the workout as her tongue lashes under the head and up along the sides."
+            "But even if a great athlete paces, it becomes impossible to hold out forever, and just like the runner who used too much of his speed at the beginning of the race, I can't keep it up myself."
+            hide sexinserts
+            show hanna bj b cumshot with vpunch
+            pause 1.0
+            with vpunch
+            "Instead, I yank her back, shooting my load all over her face."
+            show hanna bj bodycum closed with vpunch
+            "Hanna groans in a loud and lewd cry as my cum mixes with the water already raining down on her face."
+            show hanna bj a -cumshot open
+            "Soon enough, it will all wash away, but not before she runs her hands up over her cheeks and shudders."
+            hanna.say "Aaah, nothing like the signs of a good workout."
+            hanna.say "The body perspires... the muscles ache, the eyes grow heavy, and the cock shoots its load."
+            hanna.say "It's wonderful, isn't it? What the body can do?"
+            "I chuckle at that and sigh, leaning back against the shower."
+            mike.say "Yeah, it is. But come here. Looks like you need a shower now, yourself."
+            hide hanna
+            show hanna blush sport sweat at center, zoomAt(2,(640,1380)) with dissolve
+            "Hanna hops up, wrapping her arms around me and pressing her chest against my body."
+            "She nuzzles against me a bit, letting the water hit over our flesh for a bit longer before finally pulling away."
+            hanna.say "Alright, well, could you get my back, [hero.name]?"
+            "I grab the soap, delighted to do so."
+        "Return to the shower":
+            hide hanna with fade
+            "I tiptoe my way back, keeping her thrusting movements in my eyesight, and soon, I get back to the shower stall."
+            "With a loud slam, I turn off the water, leaving a few dripping droplets of water to fill the now quiet room."
+            "Suddenly, she appears in the shower."
+            show hanna naked at left with easeinleft
+            "Clearly she knew I was there the whole time."
+            hanna.say "So, did you enjoy the show?"
+            "She's clearly not upset, still I can't help but stutter out a slightly startled reply."
+            mike.say "Y- yeah. Who wouldn't?"
+            hanna.say "Good, I don't put one on for just anyone, you know."
+            hanna.say "But [hero.name], just one thing..."
+            mike.say "Oh?"
+            show hanna naked flirt at left
+            hanna.say "Next time, feel free to join in."
+            "And with that, she sashays out of the shower, putting a bit of extra swing into her hips as she does."
+            hide hanna with easeoutleft
+            "After she has left, I return to my shower, wondering whether I should've taken her up on her offer."
+    stop sound fadeout 1.0
+    scene bg black with fade
+    return
+
+#Maid cafe Bree/Kiara BJ
+label maidcafe_special_order_repeat:
+    $ target_label = "maidcafe_special_order_bree_repeat"
+    if not bree.present:
+        $ target_label = "maidcafe_special_order_kiara_repeat" ##
+    call expression target_label from _call_maidcafe_special_order_repeat ##
+    return
+
+#Maid cafe Bree BJ    
+label maidcafe_special_order_bree_repeat:
+    show bg maidcafe with fade
+    "It's getting close to closing time at the maid cafe where [bree.name] work."
+    "The last of the customers are slowly filtering out, as [bree.name] is cleaning up the last few tables."
+    "Soon I'm alone with [bree.name] in the cafe."
+    show bree maid at center with easeinleft
+    bree.say "Oh hey, [hero.name]! We're just about to close up, but if you want something I can fix it up for you real quick first."
+    mike.say "Ahem, why yes miss, I think I would like something."
+    show bree surprised
+    "[bree.name] seems a bit taken aback at my formal tone."
+    mike.say "A friend of mine, [hero.name], recommended your... 'Special' service."
+    bree.say "What are- oh."
+    "My meaning seems to dawn on her now."
+    show bree flirt blush
+    bree.say "Oh!"
+    bree.say "Why yes of course, sir."
+    hide bree with easeoutleft
+    "She rushes over to the door, flipping the sign to 'closed' before hurrying back."
+    show bree maid evil at center with easeinleft
+    bree.say "Very good, our very special service coming right up, sir."
+    show bree evil at center, zoomAt (1.0, (640,720))
+    bree.say "I don't mean to presume, sir."
+    show bree smile
+    bree.say "But would you like me to help you with that?"
+    show bree flirt -blush
+    "She points towards the bulge down in my pants that is now quite visible and getting bigger by the moment."
+    "I swallow hard at this, almost biting my tongue as I try to get my words out."
+    mike.say "Y...yeah..."
+    mike.say "I mean yes...yes I would."
+    mike.say "Get over here right away."
+    "I hesitate, as I know that the next line I have in mind might be a gamble."
+    mike.say "Get over here and...put that mouth to better use!"
+    show bree at center, traveling(1.5, 0.3, (640,1040))
+    "[bree.name] nods obediently and starts to walk over to where I'm sitting."
+    "But all the same, I'm sure I can see her trying to suppress a giggle."
+    show bree happy
+    bree.say "Yes, sir."
+    bree.say "Right away, sir."
+    hide bree
+    show bree maidbj nodick
+    with fade
+    "When she reaches me, [bree.name] kneels in front of me under the table."
+    "The place is deserted and the blinds are all closed."
+    "Nevertheless, I can't help feeling nervous and keep glancing around, as if we'll be busted any second."
+    "But the same paranoia doesn't seem to be affecting [bree.name] in the slightest."
+    bree.say "Your cock, sir."
+    bree.say "Would you like me to suck it for you?"
+    mike.say "That...that sounds g...good to me."
+    "[bree.name] doesn't need to hear another word after that."
+    "She immediately starts to undo my flies and then reaches inside of my pants."
+    show bree maidbj -nodick
+    "The very moment that she has my cock out, she leans forward to kiss the tip."
+    "And then she begins to lick gently at the head, taking a little into her mouth at a time."
+    "All the while she sighs pleasantly, making sounds that show how much she's enjoying herself."
+    "It takes me a good while to realise that she's all I can actually hear, and that I've been holding my own breath."
+    "But even when I begin to breathe again, I find that I keep missing a breath."
+    show sexinserts head bree zorder 1 at center, zoomAt(1,(720,810))
+    "As great as [bree.name]'s lips and tongue feel as they wrap around my cock, the sight of her is what really gets me."
+    show bree maidbj suck
+    "She looks like the perfect fantasy of a beautiful, desirable maid."
+    "That and the exquisite manners she demonstrated just now are such a turn on."
+    "And they make knowing that I have my cock in that same mouth thrilling as hell."
+    "Then, as if to top it all off, [bree.name] looks up at me and meets my eyes for the first time."
+    "They're just so big and wide, full of feigned innocence and purity."
+    "All I can think is how much she's spoiling me with what I've had her do to me..."
+    "It's enough to make me cum, and I make to pull out before I do so."
+    "But [bree.name] takes a firm hold of me then, shaking her head in disapproval."
+    show sexinserts head bree cum zorder 1 at center, zoomAt(1,(720,810))
+    show bree maidbj suck cum
+    with vpunch
+    "I cum almost as she does this, making her cough and gag more than a little."
+    pause 0.25
+    with vpunch
+    pause 0.25
+    with vpunch
+    show bree maidbj swallow cum
+    "Though [bree.name] is quick to recover from this, and makes a point of swallowing down all that I have to give."
+    "Afterwards, she delicately dabs at her lips and bows her head to me."
+    hide sexinserts
+    show bree maidbj nuzzle -cum
+    bree.say "Thank you for that, sir."
+    bree.say "It was so generous of you to give me so much!"
+    bree.say "I look forward to the next time you want me to swallow you like that!"
+    hide bree with fade
+    "She gets up and hurries into the back, presumably to clean herself up."
+    "I can't do anything, save for sitting there and panting away like an overheated dog."
+    "After recovering for a few minutes, I stand up and make my way outside."
+    "But I do wonder if I should ask about retaining the services of this particular maid..."
+    scene bg black with fade
+    $ game.room = "street"
+    return
+
+#Maid cafe Kiara BJ
+label maidcafe_special_order_kiara_repeat:
+    call kiara_special_coffee from _call_maidcafe_special_order_kiara_repeat
+    return
+
+#Override default Cassidy fuck interaction at office
+label cassidy_fuck_mc_office_override:
+    $ end_scene = False
+    $ cassidy_oral = False
+    $ cassidy_finger = False
+    $ target_label = False ##
+    while not end_scene: ##
+        menu:
+            "Finger her" if not cassidy_finger:
+                $ target_label = "cassidy_finger"
+                $ cassidy_finger = True
+            "Go down on her"  if not cassidy_oral:
+                $ target_label = "cassidy_office_oral_repeat"
+                $ cassidy_oral = True
+            "Request a blowjob":
+                $ target_label = "cassidy_office_bj_repeat"
+                $ end_scene = True
+            "Fuck her tits":
+                $ target_label = "cassidy_tittyfuck"
+                $ end_scene = True
+            "Reverse cowgirl" if hero.sexperience >= 10:
+                $ target_label = "cassidy_fuck_office_reverse_cowgirl"
+                $ end_scene = True
+            #"Cancel" if not (cassidy_finger or cassidy_oral):
+            #    $ target_label = False
+            #    $ end_scene = True
+        if target_label:
+            call expression target_label from _call_cassidy_fuck_mc_office_override
+    return
+
+#Cassidy office oral
+label cassidy_office_oral_repeat:
+    show cassidy normal
+    mike.say "Cassidy, I think some stress-relief may be order."
+    "She seems to understand my meaning, and with a smile moves towards me."
+    show cassidy surprised
+    "She starts to sink to her knees, but before she can, I stop her."
+    "She looks at me with a surprised expression, clearly not expecting me to prevent her."
+    cassidy.say "[hero.name]?"
+    "I shake my head as I smile at her."
+    mike.say "I didn't say it was my stress that needed relieving."
+    "I see the surprised look on her face slowly change as my meaning slowly dawns on her."
+    mike.say "So how about you get on that desk, and we'll see what we can do for you."
+    show cassidy happy
+    cassidy.say "How could I say no to an offer like that!"
+    #scene bg personal with dissolve
+    "With that, Cassidy quickly bends down to pull of her panties before jumping up on my desk."
+    "She sits on my desk as she hikes her skirt up around her hips, giving me a very close up view of her pussy."
+    hide cassidy
+    show cassidy lick with fade
+    "She puts her hands on the back of my head and pulls me roughly toward her. I have to put my hands on her thighs just to keep from losing my balance, but it also has the effect of pushing her legs further apart."
+    "I have to close my eyes as she pushes me right in; my nose gets covered with her juices, and her pubes feel kind of funny across my cheeks and forehead."
+    "Her thick, musty scent fills my nose. It's almost overpowering at first, but that sensation subsides in just a moment."
+    "Since she seems to want to be in control, I let her. She moves my face up and down against her, and her soft pussy lips open up for me."
+    cassidy.say "Please, [hero.name]."
+    "She's ready and practically begging, and I don't intend to keep her waiting."
+    show cassidy lick saliva at stepback(speed=0.1, h=-10, v=0)
+    "I tighten my grip on her thighs and stick my tongue out. She's wet and ready, and I'm filled with her unique flavor."
+    "I find her clitoris and focus the tip of my tongue there, pulling it between my lips and sucking on it, just for a second, before letting it go again."
+    "She moans softly at that, her hands pushing me tighter into her. I repeat the motion, and her second moan is even louder."
+    "While I go at her, I release my primary hand from her thigh and slide it underneath her, sliding in between her ass cheeks."
+    show cassidy lick at stepback(speed=0.1, h=-10, v=0)
+    "She yelps when I stink my finger into her anus, but doesn't stop me."
+    "I continue to eat her out, while pushing my finger in first to one knuckle, then the other, careful to keep my fingernail from scraping her delicate flesh."
+    "She lets out another gasp."
+    show cassidy mouth_pleasure
+    cassidy.say "More. More, [hero.name]! {b}More!{/b}"
+    show cassidy lick at stepback(speed=0.1, h=-10, v=0)
+    "I can't really use my tongue any more, as she's pushing my head up and down with her hands, so it's all I can do just to keep everything in a good place, making sure I stimulate her clit when I can."
+    show cassidy blush mouth_pleasure with hpunch
+    cassidy.say "YES!!"
+    show cassidy mouth_smile
+    "I push my finger all the way into her anus."
+    show cassidy lick mouth_orgasm saliva
+    "And then she orgasms; if I thought she was wet before, this was almost like having a bucket of sticky goo thrown right in my face. It drips off me, staining my clothes and her thighs."
+    "She lets go of me and I pull back so I can look up at her."
+    mike.say "Wow."
+    show cassidy mouth_smile
+    "Cassidy's chest heaves in mighty breaths while she looks down at me. Her face is an expression of pure delight."
+    show cassidy lick mouth_smile
+    cassidy.say "Fuck, [hero.name], you are the best I've ever had."
+    show cassidy mouth_pleasure
+    if cassidy.status in ["pet", "sex slave"]:
+        cassidy.say "I want to be yours forever."
+    else:
+        cassidy.say "I'm going to be the best girlfriend you've ever had."
+    cassidy.say "Oh God, maybe you can move in with me."
+    show cassidy mouth_smile
+    mike.say "Maybe someday."
+    "She smiles down at me, an expression filled with love and devotion."
+    hide cassidy lick
+    show cassidy normal wet bottomless
+    with fade
+    "I stand up and work on cleaning her love juices off my face."
+    cassidy.say "Oh that was so good. I can't wait to do that again!"
+    cassidy.say "But now that I'm properly de-stressed, I'm thinking we should see to that."
+    "She gestures towards the clear tent in my pants."
+    return
+
+#Cassidy office BJ
+label cassidy_office_bj_repeat:
+    show cassidy normal
+    "I sit down at my desk, before looking up at Cassidy."
+    mike.say "I could use some stress-relief."
+    "I gesture towards the floor in front of me."
+    "Cassidy seems to understand my meaning, smiling as she walks over to me without a word."
+    "I watch silently as Cassidy sinks down to her knees."
+    "And, of course, I don't try to stop her as she reaches out for my flies."
+    scene bitchy blowjob
+    show bitchy blowjob cassidyblow
+    with fade
+    "I just watch as she pulls my cock out of my pants."
+    "Just the sight of her was already starting to make me get hard."
+    "But she handles it expertly, making me stand to attention in no time at all."
+    "Cassidy doesn't say another word, but that doesn't mean she's silent."
+    "Instead she makes little sounds of delight and arousal."
+    "Giggles and gasps as my cock comes to life in her hands."
+    "She only stops when she finally leans in and begins to give me head."
+    show bitchy blowjob blow
+    "The sight of Cassidy and the sounds she was making are nothing compared to this."
+    "She starts off slow, taking a little more at a time into her mouth."
+    show bitchy blowjob tip
+    "Cassidy's careful and attentive, eager to do her very best."
+    "And soon enough I find myself leaning back in my chair."
+    "It's all I can do as the sensations of what she's doing to me take over."
+    show bitchy blowjob deep
+    "I can't recall what I was doing the moment before Cassidy walked into my office."
+    "In fact it's hard enough to remember that I'm in the office at all."
+    "The only thing that seems real is the feeling of Cassidy's lips and tongue."
+    show bitchy blowjob tip
+    "I feel like Cassidy could make me cum at any moment."
+    "But she's dragging it out for the sake of my enjoyment."
+    show bitchy blowjob deep
+    "Her head bobs up and down between my thighs."
+    "And she presses on without any sign of tiring."
+    "I, on the other hand, am quickly approaching my limit."
+    "And before I know it, her expert ministration pushes me over the edge."
+    #scene bitchy blowjob
+    show bitchy blowjob cassidyblow -tip -deep
+    "It's at that exact moment Cassidy chooses to pull away."
+    show bitchy blowjob cumshot with vpunch
+    "And as fate would have it, the same moment I manage to shoot my load."
+    show bitchy blowjob -cumshot cum onface -blow swallow
+    "Cassidy takes it square in the face!"
+    "She squeals and shakes her head as the cum spatters her."
+    "But all that does is make sure more of her face is covered."
+    "Forehead, nose, cheeks and mouth, all get a liberal striping."
+    "A little even lands in her open mouth as she wails in alarm."
+    scene expression f"bg {game.room}"
+    show cassidy angry facecum a at center, zoomAt(1.5,(740,1340))
+    "Before I can get it together to say a single word, Cassidy's on her feet."
+    hide cassidy
+    show cassidy angry facecum a at right
+    cassidy.say "Really, [hero.name]? You couldn't at least warn me?"
+    "I give her a sheepish look, trying hard not to grin."
+    mike.say "Sorry Cassidy, it all happened so fast."
+    mike.say "You're just so good at that."
+    show cassidy annoyed facecum
+    "Her initial anger seems to be fading with the compliment."
+    cassidy.say "Ugh..."
+    cassidy.say "It's everywhere..."
+    show cassidy normal facecum
+    cassidy.say "But at least it's nice to know my talents are appreciated."
+    cassidy.say "Just... Try to let me know next time."
+    cassidy.say "I better go clean this up before anyone asks any awkward questions."
+    hide cassidy with moveoutleft
+    "And with that she's gone, leaving me to try to get back to my work."
+    return
+
+#Override default Lexi fuck interaction at home
+label fuck_lexi_home_override:
+    $ target_label = "lexi_fuck_ROOM".replace("ROOM", game.room) ##
+    if game.room == "pool" and game.hour >= 20 and len(Room.find(game.room).get_present_npcs()) <= 1: ##
+        menu:
+            "Join Lexi in the pool":
+                $ target_label = "lexi_pool_sex_repeat"
+            "Fuck":
+                pass
+            #"Cancel":
+            #    $ target_label = False
+    if target_label:
+        call expression target_label from _call_fuck_lexi_home_override
+    return
+    
+#Lexi pool sex
+label lexi_pool_sex_repeat:
+    "Before I can use my arms as a shield (or get a proper look at her body), Lexi splashes some water right into my face."
+    "I end up with a soaked shirt too, and I groan after wiping the droplets out of my eyes."
+    mike.say "...Really?"
+    show lexi naked happy
+    lexi.say "Lighten up and join me!"
+    "I guess so..."
+    show lexi normal
+    "And now that I can actually see her properly, it's hard not to notice."
+    "The water distorts her figure a little bit below the torso, but I can still see her pretty clearly thanks to how still it is now."
+    show lexi a close naked at top_to_bottom
+    "Her body is...gorgeous. I can't deny it."
+    "Her chest is ample, and it tapers nicely into a full set of hips as well. She's slender and curvy in all the right places."
+    "I guess I could have anticipated this, considering the kind of clothes she wears don't typically hide anything. But..."
+    show lexi a close naked wink at bottom_to_top
+    "Seeing it in full...is really something."
+    lexi.say "Hey, stick your tongue back in your mouth, perv."
+    mike.say "Excuse me?"
+    "She chuckles and swims to the edge of the pool, folding her arms and resting her chest against the edge."
+    "I can see her breasts pressing up together, dripping with chlorinated water."
+    "It's...inviting, frankly."
+    show lexi blush
+    lexi.say "Interested? Why don't you join me?"
+    "Going for an early night swim with a hot girl?"
+    "I guess any sane person would say 'yes'."
+    "So without really giving myself any more room for hesitation, I take off my clothes and slip into the water with her."
+    "Yes...I'm completely nude."
+    "And she just stares at me."
+    "Stares and stares..."
+    lexi.say "Wow...you actually did it."
+    mike.say "Well...I figured it was better than just standing around awkwardly until you get out."
+    mike.say "And dressed."
+    lexi.say "Well I'm impressed. So..."
+    show lexi naked
+    "Lexi doesn't waste time. I feel like I'm in the nightclub toilets again as she presses up against my front."
+    "Those same tits are right up upon me now. Yes...they're great."
+    "I'd be one stubborn idiot if I didn't admit that."
+    "My hands drift down to her sides and grip them gently."
+    "Under the water, her skin feels even warmer."
+    "I guess it is pretty fancy...having a heated pool."
+    show lexi blush
+    lexi.say "Heh..."
+    "Her own hands start to feel my body, tracing down what seems like every single inch of my skin."
+    "Soon enough, they seal around several other inches too, and start to rub away even in the water."
+    "I lean back and close my eyes, resting both elbows against the side of the pool."
+    "I figure she's not going to suck me off underwater, so this is definitely going to be different from before."
+    "But...am I really ready for things to go further?"
+    "Well...I guess...there's no turning back now."
+    show lexi wink
+    lexi.say "Look at you...you're already getting hard."
+    show lexi b
+    "She grins up at me, before I can feel her hand slip away."
+    "Lexi rests against the other side just by me, and shows off her figure for me."
+    "I can see her standing with her legs spread a little, like she's just waiting for me to lift them and pull her close."
+    "Yep...definitely no turning back now."
+    mike.say "..."
+    "I wade the few steps it takes to reach her, and reach under the water's surface again, my hands slipping to her ass cheeks and giving both of them a firm squeeze."
+    "Using my reasonable strength, I hoist her up and spread her legs a little more."
+    hide lexi
+    if persistent.xray:
+        show lexi stand pool vaginal with fade
+    else:
+        show lexi stand pool with fade
+    "Partially submerged along with her, I push my dick up inside of her waiting pussy."
+    lexi.say "Haa-!"
+    "Immediately she yelps. I'm already rigid."
+    "That only serves as a cue to make me shove in further and firmer."
+    "I can tell by her reaction that she loves it."
+    "I push in even more, and start to slip in and out of her steadily."
+    "Just like that, we're gyrating and moving in tandem with one another, the warm water splashing and shifting around our naked bodies."
+    "It's times like this that I'm grateful for having such a private garden."
+    lexi.say "Ha...harder!"
+    mike.say "Nn-"
+    "I grunt and obey, picking up the pace, not holding back."
+    "Her body starts to become more and more heated, her walls closing in around my length."
+    "I close my eyes just like I did when she jacked me off earlier."
+    show lexi stand pool ahegao
+    "Things grow more and more intense."
+    menu:
+        "Cum inside":
+            show lexi stand pool ahegao with hpunch
+            "Eventually, it seems that both of us hit our respective peaks, and with one final shudder, I orgasm inside of her."
+            with hpunch
+            "It seems like my hot load triggers a burst of pleasure for her too, and she gasps sharply."
+            with hpunch
+            lexi.say "Ahh~!"
+            "That's the ticket. I can feel her cum mingling in the water with my own, as I pull out and calm down."
+        "Pull out":
+            show lexi stand pool ahegao
+            "I struggle to pull my cock out in the moments before I actually cum."
+            lexi.say "Ahh~!"
+            show lexi stand pool ahegao -vaginal with hpunch
+            lexi.say "Y...you pulled out too quick-"
+            with hpunch
+            mike.say "My bad."
+    "Honestly, I don't think I've ever been with a woman like this."
+    "It's like it was too much. I hit my peak so quickly, and I've never been like that before."
+    "Maybe it's just that...this was so unexpected."
+    "Actually fucking a girl like Lexi, in this setting too."
+    "...How could I have anticipated this?"
+    "Actually...how could I have anticipated any of this?"
+    scene bg pool at blur(16), dark with dissolve
+    scene bg black with dissolve
+    pause 1
+    return
+
+#Override default Bree fuck interaction at home
+label fuck_bree_override:
+    $ target_label = "bree_fuck_ROOM".replace("ROOM", game.room)
+    #Activity already checks that time-of-day is evening
+    if game.room == "bedroom2" and "bree_event_bowsette" in DONE:
+        menu:
+            "Ask [bree.name] about cosplay":
+                $ target_label = "bree_event_bowsette_repeat"
+            "Don't ask":
+                pass
+            #"Cancel":
+            #    $ target_label = False
+    if target_label:
+        call expression target_label from _call_fuck_bree_override
+    return
+
+#Bree Bowsette cosplay
+label bree_event_bowsette_repeat:
+    mike.say "So [bree.name]... Still got that costume from earlier?"
+    show bree flirt blush
+    bree.say "Oh, you want a... repeat performance?"
+    mike.say "I mean, if you don't mind..."
+    show bree evil blush
+    bree.say "I'm sure something can be arranged."
+    bree.say "Just give me a moment."
+    hide bree
+    scene bg black with fade
+    "She then shoos me outside, into the hallway."
+    call bree_event_bowsette from _call_bree_event_bowsette_repeat
+    return
+
+#Cassidy/Palla club BJ
+label cassidy_palla_club_bj_repeat:
+    $ club_bj_palla_done = False
+    $ club_bj_cassidy_done = False
+    $ club_bj_hero_done = False ##
+    scene bg nightclub with fade ##
+    "Few things beats a good night out at the club."
+    "And few girls know their way around the club better than Cassidy and Palla."
+    "Fortunately, they both accept my invitation for a night out, and I don't have to wait long before they arrive."
+    show cassidy date at right with easeinleft
+    show palla date at left with easeinleft
+    "Once again, I remind myself how lucky I am to have both of them."
+    "And not only that, but that they have accepted it, and even get along with each other."
+    "Or at least whatever passes for Cassidy and Palla getting along with anyone, I suppose."
+    "Now is not the time for that however, as I put a smile on my face and make my way towards them."
+    "They smile in return as I get close enough for them to notice me."
+    show cassidy happy
+    show palla joke
+    palla.say "Wow, [hero.name], that shirt again?"
+    "Okay, first jab of the night in. They're starting light tonight."
+    mike.say "What can I say? It's become a classic. Like disco."
+    show cassidy normal
+    cassidy.say "Disco died for a reason, darling."
+    "And there's the second."
+    "They're smiling though, and that's always a good sign."
+    show palla normal
+    palla.say "Come on, I want to get some drinks in me first."
+    palla.say "Maybe then I'll be able to tolerate sharing a dance floor with this crowd."
+    mike.say "Certainly, your higness. Just say the word and I'll clear the dance floor of the rabble."
+    show cassidy annoyed
+    cassidy.say "I'm sure you could. One look at that shirt should send at least anyone with half a fashion sense running."
+    show palla happy
+    show cassidy happy
+    "They laugh. At me, technically, but I'll take it."
+    "It's like this every time."
+    "They flirt, kind of. Or they're messing with me. Quite possibly both, it's hard to tell with these two."
+    "But that's just who they are, and at the end of the day, they are still here with me."
+    show palla normal
+    show cassidy normal
+    palla.say "He may not have a fashion sense, but at least he's lucky to have other qualities."
+    cassidy.say "True. He may be a dork, but he's our dork."
+    "Well, I figure there are worse things to be."
+    mike.say "In that case, would either of you care to dance?"
+    show cassidy wink
+    cassidy.say "I suppose I could find an open spot in my dance card..."
+    palla.say "Alcohol first. Then I'll let you try not to embarrass me."
+    hide palla
+    hide cassidy
+    scene bg black with dissolve
+    "I spend some time dancing with Palla and Cassidy, and occasionally watch the two of them dance with each other."
+    "They are both naturally competitive, each trying to outdo the other, and I swear they are just putting on a show for my sake at times."
+    "Eventually, the two of them seem to have a quick silent conversation, before reaching a conclusion."
+    "They turn towards me with a look in their eyes, before each girl takes one of my arms and starts dragging me towards the restroom."
+    "Not that I'm putting up much of a resistance."
+    "The memory of the last time I went clubbing with Palla and Cassidy rises to the front of my mind."
+    "And it seems maybe they had the same thought." ##
+    scene bg restroom ##
+    show palla date at center, zoomAt (1.5, (440, 1040))
+    with fade
+    "Palla takes the lead as she pulls me into the bathroom."
+    "And then she hustles me into one of the stalls."
+    show cassidy date at center, zoomAt (1.5, (840, 1040)) with moveinright
+    play sound  door_slamming
+    "Cassidy follows, shutting the door behind us."
+    "Wasting no time, Palla unzips my pants and pulls them down."
+    hide palla with moveoutbottom
+    "She's on her knees before I even know what's happening to me."
+    hide cassidy with moveoutbottom
+    "And a moment later, Cassidy is right there beside her too!"
+    cassidy.say "Hey!"
+    cassidy.say "Move over, bitch!"
+    "Cassidy shoulders her way in beside Palla."
+    "And somehow it seems to be settled between them."
+    "Without the need to say a word, they decide to give me a blowjob!"
+    "Somehow Cassidy and Palla settle into an instinctive rhythm."
+    scene bitchy blowjob restroom ##
+    while not club_bj_hero_done: ##
+        menu:
+            "Have Palla blow me" if not club_bj_palla_done:
+                $ club_bj_palla_done = True ##
+                show bitchy blowjob pallablow cassidysuck restroom -deep -sucked with dissolve ##
+                if not club_bj_cassidy_done: ##
+                    "I motion towards Palla to go first, and she moves in without hesitation."
+                else:
+                    "As I pull Cassidy away from my cock, I motion towards Palla to take her place."
+                    "She raises an eyebrow slightly, as if surprised I'm still good to go, but doesn't hesitate to take over." ##
+                "First one and then the other caresses my balls." ##
+                show bitchy blowjob sucked
+                "And the other licks at the base of my cock at the same time."
+                "They wind their way ever higher, swaying like sexy serpents."
+                show bitchy blowjob still blow
+                "Tongues and lips find their way up my shaft with agonising slowness."
+                "And it's not long before I begin to lose track of who is doing what."
+                show bitchy blowjob tip sucked
+                "Without any warning, Palla swallows my cock."
+                "And I swear that sometimes I don't even feel the change!"
+                "Every second it goes on making me gasp ever louder with pleasure."
+                show bitchy blowjob deep ##
+                "Maybe it's the fact that two girls are working on me at once." ##
+                "Or maybe it's the sense of danger at this happening in a public place."
+                "But Palla's expert blowjob is bringing me closer to the edge."
+                if not club_bj_cassidy_done:
+                    "It would be easy to just let go, but there's also Cassidy to consider."
+                else: 
+                    "Either way, it's not long before I feel myself begin to cum."
+            "Have Cassidy blow me" if not club_bj_cassidy_done:
+                $ club_bj_cassidy_done = True ##
+                show bitchy blowjob cassidyblow pallasuck restroom -deep -sucked with dissolve ##
+                if not club_bj_palla_done: ##
+                    "I motion towards Cassidy to go first, and she moves in without hesitation."
+                else:
+                    "As I pull Palla away from my cock, I motion towards Cassidy to take her place."
+                    "She raises an eyebrow slightly, as if surprised I'm still good to go, but doesn't hesitate to take over." ## 
+                "First one and then the other caresses my balls." ##
+                show bitchy blowjob sucked
+                "And the other licks at the base of my cock at the same time."
+                "They wind their way ever higher, swaying like sexy serpents."
+                show bitchy blowjob still blow
+                "Tongues and lips find their way up my shaft with agonising slowness."
+                "And it's not long before I begin to lose track of who is doing what."
+                show bitchy blowjob tip sucked
+                "Without any warning, Cassidy swallows my cock."
+                "And I swear that sometimes I don't even feel the change!"
+                "Every second it goes on making me gasp ever louder with pleasure."
+                show bitchy blowjob deep ##
+                "Maybe it's the fact that two girls are working on me at once." ##
+                "Or maybe it's the sense of danger at this happening in a public place."
+                "But Cassidy's expert blowjob is bringing me closer to the edge."
+                if not club_bj_palla_done:
+                    "It would be easy to just let go, but there's also Palla to consider."
+                else: 
+                    "Either way, it's not long before I feel myself begin to cum."
+            "Cum on her face" if (club_bj_palla_done or club_bj_cassidy_done):
+                $ club_bj_hero_done = True ##
+                "My eyes open suddenly as I lose it." ##
+                show bitchy blowjob tip
+                "And I make sure my cock is aimed where I want it to be."
+                show bitchy blowjob -tip cumshot still with vpunch
+                "Which is squarely at her's face!"
+                "She just has time to gasp in surprise."
+                show bitchy blowjob -cumshot cum onface -blow swallow
+                "Then I shoot my load right between her eyes."
+                "She squeals as the cum paints her cheeks."
+                "It runs down, reaching her lips and then her chin too."
+            "Cum in her mouth" if (club_bj_palla_done or club_bj_cassidy_done):
+                $ club_bj_hero_done = True ##
+                "Somehow I just know where my cock is in that moment." ##
+                "And I open my eyes to see that I was right."
+                "It's deep inside of her mouth!"
+                show bitchy blowjob cheeks cum with vpunch
+                "She just has time to let out a muffled gasp surprise."
+                show bitchy blowjob mouth cum with vpunch
+                "Then I shoot my load straight down her throat."
+                "Her's eyes go wide as she swallows it down."
+                show bitchy blowjob -deep -blow swallow
+                "And a little spills out of her mouth, running down her chin." ##
+
+    scene bg restroom ##
+    show palla date blush at left4
+    show cassidy date normal blush at right4
+    with fade
+    "I collapse against the wall of the cubicle, panting like I've run a marathon."
+    "Cassidy and Palla seem to be just as exhausted by their efforts too."
+    "Once we're all cleaned up, they follow me out of the bathroom."
+    scene bg black with dissolve
+    pause 0.3
+    return

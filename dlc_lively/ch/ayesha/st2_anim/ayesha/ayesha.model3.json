@@ -1,0 +1,30 @@
+{
+	"Version": 3,
+	"FileReferences": {
+		"Moc": "ayesha.moc3",
+		"Textures": [
+			"ayesha.2048/texture_00.webp",
+			"ayesha.2048/texture_01.webp",
+			"ayesha.2048/texture_02.webp",
+			"ayesha.2048/texture_03.webp",
+			"ayesha.2048/texture_04.webp",
+			"ayesha.2048/texture_05.webp",
+			"ayesha.2048/texture_06.webp",
+			"ayesha.2048/texture_07.webp"
+		],
+		"Physics": "ayesha.physics3.json",
+		"DisplayInfo": "ayesha.cdi3.json"
+	},
+	"Groups": [
+		{
+			"Target": "Parameter",
+			"Name": "EyeBlink",
+			"Ids": []
+		},
+		{
+			"Target": "Parameter",
+			"Name": "LipSync",
+			"Ids": []
+		}
+	]
+}

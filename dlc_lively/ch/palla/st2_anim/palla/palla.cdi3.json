@@ -1,0 +1,806 @@
+{
+	"Version": 3,
+	"Parameters": [
+		{
+			"Id": "Param14",
+			"GroupId": "",
+			"Name": "BODY 1"
+		},
+		{
+			"Id": "Param15",
+			"GroupId": "",
+			"Name": "BODY 2"
+		},
+		{
+			"Id": "Param68",
+			"GroupId": "",
+			"Name": "topless"
+		},
+		{
+			"Id": "Param69",
+			"GroupId": "",
+			"Name": "botomless"
+		},
+		{
+			"Id": "Param70",
+			"GroupId": "",
+			"Name": "MaidH"
+		},
+		{
+			"Id": "Param52",
+			"GroupId": "ParamGroup",
+			"Name": "(NEW) WALLET"
+		},
+		{
+			"Id": "Param53",
+			"GroupId": "ParamGroup",
+			"Name": "(NEW) Pube"
+		},
+		{
+			"Id": "Param54",
+			"GroupId": "ParamGroup",
+			"Name": "(NEW) Pube small"
+		},
+		{
+			"Id": "Param55",
+			"GroupId": "ParamGroup",
+			"Name": "(NEW) BLUSH"
+		},
+		{
+			"Id": "Param56",
+			"GroupId": "ParamGroup",
+			"Name": "(NEW) Gag"
+		},
+		{
+			"Id": "Param10",
+			"GroupId": "ParamGroup",
+			"Name": "Normal"
+		},
+		{
+			"Id": "Param60",
+			"GroupId": "ParamGroup",
+			"Name": "NormalM"
+		},
+		{
+			"Id": "Param",
+			"GroupId": "ParamGroup",
+			"Name": "Glasses"
+		},
+		{
+			"Id": "Param2",
+			"GroupId": "ParamGroup",
+			"Name": "Cum on Face"
+		},
+		{
+			"Id": "Param3",
+			"GroupId": "ParamGroup",
+			"Name": "Annoyed"
+		},
+		{
+			"Id": "Param61",
+			"GroupId": "ParamGroup",
+			"Name": "AnnoyedM"
+		},
+		{
+			"Id": "Param4",
+			"GroupId": "ParamGroup",
+			"Name": "Angry"
+		},
+		{
+			"Id": "Param62",
+			"GroupId": "ParamGroup",
+			"Name": "AngryM"
+		},
+		{
+			"Id": "Param5",
+			"GroupId": "ParamGroup",
+			"Name": "Cry"
+		},
+		{
+			"Id": "Param63",
+			"GroupId": "ParamGroup",
+			"Name": "CryM"
+		},
+		{
+			"Id": "Param6",
+			"GroupId": "ParamGroup",
+			"Name": "Mindless"
+		},
+		{
+			"Id": "Param64",
+			"GroupId": "ParamGroup",
+			"Name": "MindlessM"
+		},
+		{
+			"Id": "Param7",
+			"GroupId": "ParamGroup",
+			"Name": "Sad"
+		},
+		{
+			"Id": "Param65",
+			"GroupId": "ParamGroup",
+			"Name": "SadM"
+		},
+		{
+			"Id": "Param8",
+			"GroupId": "ParamGroup",
+			"Name": "Lust"
+		},
+		{
+			"Id": "Param66",
+			"GroupId": "ParamGroup",
+			"Name": "LustM"
+		},
+		{
+			"Id": "Param9",
+			"GroupId": "ParamGroup",
+			"Name": "Happy"
+		},
+		{
+			"Id": "Param67",
+			"GroupId": "ParamGroup",
+			"Name": "HappyM"
+		},
+		{
+			"Id": "Param71",
+			"GroupId": "ParamGroup",
+			"Name": "Wink"
+		},
+		{
+			"Id": "Param72",
+			"GroupId": "ParamGroup",
+			"Name": "WinkM"
+		},
+		{
+			"Id": "Param73",
+			"GroupId": "ParamGroup",
+			"Name": "Stunned"
+		},
+		{
+			"Id": "Param74",
+			"GroupId": "ParamGroup",
+			"Name": "StunnedM"
+		},
+		{
+			"Id": "Param13",
+			"GroupId": "ParamGroup2",
+			"Name": "ALL LIPS Piercing"
+		},
+		{
+			"Id": "Param11",
+			"GroupId": "ParamGroup2",
+			"Name": "Earrings"
+		},
+		{
+			"Id": "Param12",
+			"GroupId": "ParamGroup2",
+			"Name": "Nose Piercing"
+		},
+		{
+			"Id": "Param16",
+			"GroupId": "ParamGroup2",
+			"Name": "Nipples Piercing"
+		},
+		{
+			"Id": "Param17",
+			"GroupId": "ParamGroup2",
+			"Name": "Belly Piercing"
+		},
+		{
+			"Id": "Param18",
+			"GroupId": "ParamGroup2",
+			"Name": "Clit Piercing"
+		},
+		{
+			"Id": "Param33",
+			"GroupId": "ParamGroup3",
+			"Name": "Collar"
+		},
+		{
+			"Id": "Param32",
+			"GroupId": "ParamGroup3",
+			"Name": "Pose 1 PREGNANT"
+		},
+		{
+			"Id": "Param20",
+			"GroupId": "ParamGroup3",
+			"Name": "Pose 1 SLUT"
+		},
+		{
+			"Id": "Param22",
+			"GroupId": "ParamGroup3",
+			"Name": "Pose 1 MAID"
+		},
+		{
+			"Id": "Param23",
+			"GroupId": "ParamGroup3",
+			"Name": "Pose 1 COSPLAY"
+		},
+		{
+			"Id": "Param24",
+			"GroupId": "ParamGroup3",
+			"Name": "Pose 1 SEXY DATE"
+		},
+		{
+			"Id": "Param25",
+			"GroupId": "ParamGroup3",
+			"Name": "Pose 1 NEW BIKINI"
+		},
+		{
+			"Id": "Param26",
+			"GroupId": "ParamGroup3",
+			"Name": "Pose 1 WEDDING"
+		},
+		{
+			"Id": "Param27",
+			"GroupId": "ParamGroup3",
+			"Name": "Pose 1 UNDERWEAR"
+		},
+		{
+			"Id": "Param28",
+			"GroupId": "ParamGroup3",
+			"Name": "Pose 1 SWIM SUIT"
+		},
+		{
+			"Id": "Param29",
+			"GroupId": "ParamGroup3",
+			"Name": "Pose 1 DRESS DATE"
+		},
+		{
+			"Id": "Param30",
+			"GroupId": "ParamGroup3",
+			"Name": "Pose 1 GYM"
+		},
+		{
+			"Id": "Param31",
+			"GroupId": "ParamGroup3",
+			"Name": "Pose 1 CASUAL"
+		},
+		{
+			"Id": "Param48",
+			"GroupId": "ParamGroup3",
+			"Name": "HAIR SWAP 1"
+		},
+		{
+			"Id": "Param49",
+			"GroupId": "ParamGroup3",
+			"Name": "Flower"
+		},
+		{
+			"Id": "Param44",
+			"GroupId": "ParamGroup4",
+			"Name": "Collar"
+		},
+		{
+			"Id": "Param43",
+			"GroupId": "ParamGroup4",
+			"Name": "Pose 2 PREGNANT"
+		},
+		{
+			"Id": "Param19",
+			"GroupId": "ParamGroup4",
+			"Name": "Pose 2 SLUT"
+		},
+		{
+			"Id": "Param21",
+			"GroupId": "ParamGroup4",
+			"Name": "Pose 2 MAID"
+		},
+		{
+			"Id": "Param34",
+			"GroupId": "ParamGroup4",
+			"Name": "Pose 2 COSPLAY"
+		},
+		{
+			"Id": "Param35",
+			"GroupId": "ParamGroup4",
+			"Name": "Pose 2 SEXY DATE"
+		},
+		{
+			"Id": "Param36",
+			"GroupId": "ParamGroup4",
+			"Name": "Pose 2 NEW BIKINI"
+		},
+		{
+			"Id": "Param37",
+			"GroupId": "ParamGroup4",
+			"Name": "Pose 2 WEDDING"
+		},
+		{
+			"Id": "Param38",
+			"GroupId": "ParamGroup4",
+			"Name": "Pose 2 UNDERWEAR"
+		},
+		{
+			"Id": "Param39",
+			"GroupId": "ParamGroup4",
+			"Name": "Pose 2 SWIM SUIT"
+		},
+		{
+			"Id": "Param40",
+			"GroupId": "ParamGroup4",
+			"Name": "Pose 2 DRESS DATE"
+		},
+		{
+			"Id": "Param41",
+			"GroupId": "ParamGroup4",
+			"Name": "Pose 2 GYM"
+		},
+		{
+			"Id": "Param42",
+			"GroupId": "ParamGroup4",
+			"Name": "Pose 2 CASUAL"
+		},
+		{
+			"Id": "Param47",
+			"GroupId": "ParamGroup4",
+			"Name": "HAIR SWAP 2"
+		},
+		{
+			"Id": "ParamBreath",
+			"GroupId": "",
+			"Name": "Breath"
+		},
+		{
+			"Id": "ParamEyeLOpen",
+			"GroupId": "",
+			"Name": "EYES (1tggl L)"
+		},
+		{
+			"Id": "Param57",
+			"GroupId": "",
+			"Name": "EYE R"
+		},
+		{
+			"Id": "Param45",
+			"GroupId": "",
+			"Name": "LASHES (PHS)"
+		},
+		{
+			"Id": "Param58",
+			"GroupId": "",
+			"Name": "LASHES (PHS) R"
+		},
+		{
+			"Id": "Param46",
+			"GroupId": "",
+			"Name": "IRIS PHS"
+		},
+		{
+			"Id": "Param59",
+			"GroupId": "",
+			"Name": "IRIS PHS R"
+		},
+		{
+			"Id": "Param50",
+			"GroupId": "",
+			"Name": "Y1 (PHS)"
+		},
+		{
+			"Id": "Param51",
+			"GroupId": "",
+			"Name": "Y2 (PHS)"
+		},
+		{
+			"Id": "ParamAngleX",
+			"GroupId": "",
+			"Name": "Angle X"
+		},
+		{
+			"Id": "ParamAngleY",
+			"GroupId": "",
+			"Name": "Angle Y"
+		},
+		{
+			"Id": "ParamAngleZ",
+			"GroupId": "",
+			"Name": "Angle Z"
+		},
+		{
+			"Id": "ParamEyeLSmile",
+			"GroupId": "",
+			"Name": "EyeL Smile"
+		},
+		{
+			"Id": "ParamEyeROpen",
+			"GroupId": "",
+			"Name": "EyeR Open"
+		},
+		{
+			"Id": "ParamEyeRSmile",
+			"GroupId": "",
+			"Name": "EyeR Smile"
+		},
+		{
+			"Id": "ParamEyeBallX",
+			"GroupId": "",
+			"Name": "Eyeball X"
+		},
+		{
+			"Id": "ParamEyeBallY",
+			"GroupId": "",
+			"Name": "Eyeball Y"
+		},
+		{
+			"Id": "ParamBrowLY",
+			"GroupId": "",
+			"Name": "BrowL Y"
+		},
+		{
+			"Id": "ParamBrowRY",
+			"GroupId": "",
+			"Name": "BrowR Y"
+		},
+		{
+			"Id": "ParamBrowLX",
+			"GroupId": "",
+			"Name": "BrowL X"
+		},
+		{
+			"Id": "ParamBrowRX",
+			"GroupId": "",
+			"Name": "BrowR X"
+		},
+		{
+			"Id": "ParamBrowLAngle",
+			"GroupId": "",
+			"Name": "BrowL Angle"
+		},
+		{
+			"Id": "ParamBrowRAngle",
+			"GroupId": "",
+			"Name": "BrowR Angle"
+		},
+		{
+			"Id": "ParamBrowLForm",
+			"GroupId": "",
+			"Name": "BrowL Form"
+		},
+		{
+			"Id": "ParamBrowRForm",
+			"GroupId": "",
+			"Name": "BrowR Form"
+		},
+		{
+			"Id": "ParamMouthForm",
+			"GroupId": "",
+			"Name": "Mouth Form"
+		},
+		{
+			"Id": "ParamMouthOpenY",
+			"GroupId": "",
+			"Name": "Mouth Open"
+		},
+		{
+			"Id": "ParamCheek",
+			"GroupId": "",
+			"Name": "Cheek"
+		},
+		{
+			"Id": "ParamBodyAngleX",
+			"GroupId": "",
+			"Name": "Body X"
+		},
+		{
+			"Id": "ParamBodyAngleY",
+			"GroupId": "",
+			"Name": "Body Y"
+		},
+		{
+			"Id": "ParamBodyAngleZ",
+			"GroupId": "",
+			"Name": "Body Z"
+		},
+		{
+			"Id": "ParamHairFront",
+			"GroupId": "",
+			"Name": "Hair Move Front"
+		},
+		{
+			"Id": "ParamHairSide",
+			"GroupId": "",
+			"Name": "Hair Move Side"
+		},
+		{
+			"Id": "ParamHairBack",
+			"GroupId": "",
+			"Name": "Hair Move Back"
+		}
+	],
+	"ParameterGroups": [
+		{
+			"Id": "ParamGroup",
+			"GroupId": "",
+			"Name": "Emotions"
+		},
+		{
+			"Id": "ParamGroup2",
+			"GroupId": "",
+			"Name": "PIERCING"
+		},
+		{
+			"Id": "ParamGroup3",
+			"GroupId": "",
+			"Name": "OUTFITS Pose 1"
+		},
+		{
+			"Id": "ParamGroup4",
+			"GroupId": "",
+			"Name": "OUTFITS Pose 2"
+		}
+	],
+	"Parts": [
+		{
+			"Id": "Part29",
+			"Name": "image.png"
+		},
+		{
+			"Id": "Part28",
+			"Name": "4444.psd"
+		},
+		{
+			"Id": "palla",
+			"Name": "palla"
+		},
+		{
+			"Id": "piercing",
+			"Name": "piercing"
+		},
+		{
+			"Id": "expression",
+			"Name": "expression"
+		},
+		{
+			"Id": "pose2",
+			"Name": "pose2"
+		},
+		{
+			"Id": "pose1",
+			"Name": "pose1"
+		},
+		{
+			"Id": "Part30",
+			"Name": "palla_exp_stuned.psd"
+		},
+		{
+			"Id": "annoyed",
+			"Name": "annoyed"
+		},
+		{
+			"Id": "angry",
+			"Name": "angry"
+		},
+		{
+			"Id": "cry",
+			"Name": "cry"
+		},
+		{
+			"Id": "mindless",
+			"Name": "mindless"
+		},
+		{
+			"Id": "sad",
+			"Name": "sad"
+		},
+		{
+			"Id": "lust",
+			"Name": "lust"
+		},
+		{
+			"Id": "happy",
+			"Name": "happy"
+		},
+		{
+			"Id": "normal",
+			"Name": "normal"
+		},
+		{
+			"Id": "Part",
+			"Name": "slut"
+		},
+		{
+			"Id": "Part2",
+			"Name": "maid Copy"
+		},
+		{
+			"Id": "Part4",
+			"Name": "cosplay copy"
+		},
+		{
+			"Id": "Part5",
+			"Name": "sexy date"
+		},
+		{
+			"Id": "wedding",
+			"Name": "wedding"
+		},
+		{
+			"Id": "Part6",
+			"Name": "new bikini"
+		},
+		{
+			"Id": "Part8",
+			"Name": "pregnant"
+		},
+		{
+			"Id": "Part10",
+			"Name": "normal outfit"
+		},
+		{
+			"Id": "slut",
+			"Name": "slut"
+		},
+		{
+			"Id": "maid",
+			"Name": "maid"
+		},
+		{
+			"Id": "cosplay",
+			"Name": "cosplay"
+		},
+		{
+			"Id": "Part20",
+			"Name": "sexy date"
+		},
+		{
+			"Id": "Part21",
+			"Name": "new bikini"
+		},
+		{
+			"Id": "wedding2",
+			"Name": "wedding"
+		},
+		{
+			"Id": "Part22",
+			"Name": "pregnant outfit"
+		},
+		{
+			"Id": "Part25",
+			"Name": "normal outfit"
+		},
+		{
+			"Id": "Part3",
+			"Name": "Folder 4 Copy"
+		},
+		{
+			"Id": "pregnant4",
+			"Name": "pregnant"
+		},
+		{
+			"Id": "Part7",
+			"Name": "Group 16"
+		},
+		{
+			"Id": "date",
+			"Name": "date"
+		},
+		{
+			"Id": "Part9",
+			"Name": "swim suit"
+		},
+		{
+			"Id": "underwear",
+			"Name": "underwear"
+		},
+		{
+			"Id": "gym",
+			"Name": "gym"
+		},
+		{
+			"Id": "casual",
+			"Name": "casual"
+		},
+		{
+			"Id": "date2",
+			"Name": "date"
+		},
+		{
+			"Id": "Part11",
+			"Name": "swim suit"
+		},
+		{
+			"Id": "underwear2",
+			"Name": "underwear"
+		},
+		{
+			"Id": "gym2",
+			"Name": "gym"
+		},
+		{
+			"Id": "casual2",
+			"Name": "casual"
+		},
+		{
+			"Id": "preg2",
+			"Name": "preg"
+		},
+		{
+			"Id": "normal7",
+			"Name": "normal"
+		},
+		{
+			"Id": "Part12",
+			"Name": "Folder 7"
+		},
+		{
+			"Id": "Part13",
+			"Name": "Folder 4"
+		},
+		{
+			"Id": "Part18",
+			"Name": "Folder 3"
+		},
+		{
+			"Id": "Part19",
+			"Name": "Folder 1"
+		},
+		{
+			"Id": "pregnant7",
+			"Name": "pregnant"
+		},
+		{
+			"Id": "normal9",
+			"Name": "normal"
+		},
+		{
+			"Id": "Part23",
+			"Name": "underwear"
+		},
+		{
+			"Id": "Part24",
+			"Name": "swim suit"
+		},
+		{
+			"Id": "dress2",
+			"Name": "dress"
+		},
+		{
+			"Id": "gym3",
+			"Name": "gym"
+		},
+		{
+			"Id": "casual3",
+			"Name": "casual"
+		},
+		{
+			"Id": "Part26",
+			"Name": "underwear"
+		},
+		{
+			"Id": "Part27",
+			"Name": "swim suit"
+		},
+		{
+			"Id": "date3",
+			"Name": "date"
+		},
+		{
+			"Id": "gym4",
+			"Name": "gym"
+		},
+		{
+			"Id": "casual4",
+			"Name": "casual"
+		},
+		{
+			"Id": "Part14",
+			"Name": "Folder 5"
+		},
+		{
+			"Id": "Part16",
+			"Name": "Folder 2 Copy"
+		},
+		{
+			"Id": "Part17",
+			"Name": "Folder 2"
+		},
+		{
+			"Id": "casual5",
+			"Name": "casual"
+		},
+		{
+			"Id": "Part15",
+			"Name": "Folder 6"
+		}
+	]
+}

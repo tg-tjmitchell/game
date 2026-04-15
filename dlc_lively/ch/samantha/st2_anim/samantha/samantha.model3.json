@@ -1,0 +1,27 @@
+{
+	"Version": 3,
+	"FileReferences": {
+		"Moc": "samantha.moc3",
+		"Textures": [
+			"samantha.2048/texture_00.webp",
+			"samantha.2048/texture_01.webp",
+			"samantha.2048/texture_02.webp",
+			"samantha.2048/texture_03.webp",
+			"samantha.2048/texture_04.webp"
+		],
+		"Physics": "samantha.physics3.json",
+		"DisplayInfo": "samantha.cdi3.json"
+	},
+	"Groups": [
+		{
+			"Target": "Parameter",
+			"Name": "EyeBlink",
+			"Ids": []
+		},
+		{
+			"Target": "Parameter",
+			"Name": "LipSync",
+			"Ids": []
+		}
+	]
+}
